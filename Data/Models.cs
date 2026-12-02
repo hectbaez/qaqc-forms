@@ -1,4 +1,3 @@
-using System.ComponentModel.DataAnnotations;
 using System.Text.Json;
 
 namespace QaqcForms.Data;
@@ -29,21 +28,16 @@ public enum SubmissionStatus { Draft = 0, Submitted = 1 }
 public class AppUser
 {
     public int Id { get; set; }
-    [Required, MaxLength(60)] public string Username { get; set; } = "";
-    [Required, MaxLength(120)] public string FullName { get; set; } = "";
+    public string Username { get; set; } = "";
+    public string FullName { get; set; } = "";
+    /// <summary>Hash PBKDF2. Si está vacío y hay <see cref="Password"/>, se calcula al cargar.</summary>
     public string PasswordHash { get; set; } = "";
+    /// <summary>Solo para pruebas: contraseña en texto plano escrita a mano en users.json.</summary>
+    public string? Password { get; set; }
     public bool IsAdmin { get; set; }
     public bool IsActive { get; set; } = true;
-    public List<UserFormPermission> Permissions { get; set; } = new();
-}
-
-/// <summary>Qué formulario puede llenar cada usuario.</summary>
-public class UserFormPermission
-{
-    public int Id { get; set; }
-    public int UserId { get; set; }
-    public AppUser? User { get; set; }
-    public FormKind Kind { get; set; }
+    /// <summary>Formularios que puede llenar (el admin puede todos).</summary>
+    public List<FormKind> Forms { get; set; } = new();
 }
 
 public class FormSubmission
@@ -71,18 +65,17 @@ public class FormSubmission
     public DateTime? EndCapturedUtc { get; set; }
 
     public int CreatedById { get; set; }
-    public AppUser? CreatedBy { get; set; }
+    public string CreatedByName { get; set; } = "";
     public DateTime CreatedUtc { get; set; } = DateTime.UtcNow;
     public DateTime UpdatedUtc { get; set; } = DateTime.UtcNow;
     public DateTime? SubmittedUtc { get; set; }
 
-    /// <summary>Contenido específico de cada formulario (JSON).</summary>
-    public string DataJson { get; set; } = "{}";
+    /// <summary>Contenido específico de cada formulario (objeto JSON; ver TorqueData / MeggerData / PtpData).</summary>
+    public JsonElement Data { get; set; } = JsonSerializer.SerializeToElement(new { });
 
-    static readonly JsonSerializerOptions Opt = new() { WriteIndented = false };
     public T ReadData<T>() where T : new() =>
-        JsonSerializer.Deserialize<T>(DataJson, Opt) ?? new T();
-    public void WriteData<T>(T data) => DataJson = JsonSerializer.Serialize(data, Opt);
+        Data.ValueKind == JsonValueKind.Object ? (Data.Deserialize<T>() ?? new T()) : new T();
+    public void WriteData<T>(T data) => Data = JsonSerializer.SerializeToElement(data);
 }
 
 // ---------- Contenido de cada formulario ----------

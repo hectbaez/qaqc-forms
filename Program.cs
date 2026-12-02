@@ -1,11 +1,9 @@
 using Microsoft.AspNetCore.Authentication.Cookies;
-using Microsoft.EntityFrameworkCore;
 using QaqcForms.Data;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddDbContext<AppDb>(o =>
-    o.UseSqlite(builder.Configuration.GetConnectionString("Default") ?? "Data Source=qaqc.db"));
+builder.Services.AddSingleton<JsonStore>();
 
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(o =>
@@ -31,11 +29,8 @@ builder.Services.AddRazorPages(o =>
 
 var app = builder.Build();
 
-using (var scope = app.Services.CreateScope())
-{
-    DbSeeder.Init(scope.ServiceProvider.GetRequiredService<AppDb>(),
-        app.Configuration, app.Logger, app.Environment.ContentRootPath);
-}
+// Carga los JSON al arrancar (falla rápido si hay un JSON inválido)
+app.Services.GetRequiredService<JsonStore>();
 
 if (!app.Environment.IsDevelopment())
 {

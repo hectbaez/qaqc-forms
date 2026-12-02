@@ -1,0 +1,6 @@
+[
+  { "id": 1, "username": "admin",    "fullName": "Administrador Demo", "password": "Admin-Demo-2026!", "isAdmin": true,  "isActive": true,  "forms": [] },
+  { "id": 2, "username": "tecnico1", "fullName": "Técnico Torque",     "password": "Demo-1234!",       "isAdmin": false, "isActive": true,  "forms": ["Torque"] },
+  { "id": 3, "username": "tecnico2", "fullName": "Técnico Pruebas",    "password": "Demo-1234!",       "isAdmin": false, "isActive": true,  "forms": ["Megger", "Ptp"] },
+  { "id": 4, "username": "inactivo", "fullName": "Usuario Inactivo",   "password": "Demo-1234!",       "isAdmin": false, "isActive": false, "forms": ["Torque"] }
+]

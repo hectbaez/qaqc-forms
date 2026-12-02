@@ -15,7 +15,7 @@
       <td class="fw-semibold">@u.Username</td><td>@u.FullName</td>
       <td><span class="pill @(u.IsAdmin ? "pill-admin" : "pill-off")">@(u.IsAdmin ? "Administrador" : "Usuario")</span></td>
       <td><span class="pill @(u.IsActive ? "pill-ok" : "pill-off")">@(u.IsActive ? "Activo" : "Inactivo")</span></td>
-      <td>@(u.IsAdmin ? "Todos" : (u.Permissions.Any() ? string.Join(", ", u.Permissions.Select(p => FormKinds.Get(p.Kind).DocRef.Split(' ')[0])) : "—"))</td>
+      <td>@(u.IsAdmin ? "Todos" : (u.Forms.Any() ? string.Join(", ", u.Forms.Select(k => FormKinds.Get(k).DocRef.Split(' ')[0])) : "—"))</td>
       <td class="text-end"><a class="btn btn-sm btn-outline-primary" asp-page="UserEdit" asp-route-id="@u.Id">Editar</a></td>
     </tr>
   }

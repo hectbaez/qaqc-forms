@@ -1,6 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using Microsoft.EntityFrameworkCore;
 using QaqcForms.Data;
 
 namespace QaqcForms.Pages.Forms;
@@ -25,8 +24,8 @@ public class GeoVm
 
 public class EditModel : PageModel
 {
-    readonly AppDb _db;
-    public EditModel(AppDb db) => _db = db;
+    readonly JsonStore _db;
+    public EditModel(JsonStore db) => _db = db;
 
     public int? Id { get; set; }
     public FormKind Kind { get; set; }
@@ -42,44 +41,43 @@ public class EditModel : PageModel
     [BindProperty] public MeggerData Megger { get; set; } = new();
     [BindProperty] public PtpData Ptp { get; set; } = new();
 
-    public async Task<IActionResult> OnGetAsync(int? id, int? kind)
+    public IActionResult OnGet(int? id, int? kind)
     {
         if (id == null)
         {
             if (kind == null || !Enum.IsDefined(typeof(FormKind), kind.Value)) return NotFound();
             Kind = (FormKind)kind.Value;
-            if (!(await _db.AllowedKinds(User)).Contains(Kind)) return Forbid();
+            if (!_db.AllowedKinds(User).Contains(Kind)) return Forbid();
             Header.FormDate = DateTime.Today.ToString("yyyy-MM-dd");
             SeedRows();
             return Page();
         }
 
-        var s = await _db.Submissions.Include(x => x.CreatedBy).FirstOrDefaultAsync(x => x.Id == id);
+        var s = id == null ? null : _db.GetSubmission(id.Value);
         if (s == null) return NotFound();
         if (!User.IsAdminUser() && s.CreatedById != User.UserId()) return Forbid();
         Load(s);
         return Page();
     }
 
-    public async Task<IActionResult> OnPostAsync(int? id, int? kind, string op)
+    public IActionResult OnPost(int? id, int? kind, string op)
     {
         FormSubmission s;
         if (id == null)
         {
             if (kind == null || !Enum.IsDefined(typeof(FormKind), kind.Value)) return NotFound();
             Kind = (FormKind)kind.Value;
-            if (!(await _db.AllowedKinds(User)).Contains(Kind)) return Forbid();
-            s = new FormSubmission { Kind = Kind, CreatedById = User.UserId() };
-            _db.Submissions.Add(s);
+            if (!_db.AllowedKinds(User).Contains(Kind)) return Forbid();
+            s = new FormSubmission { Kind = Kind, CreatedById = User.UserId(), CreatedByName = User.Identity?.Name ?? "" };
         }
         else
         {
-            var found = await _db.Submissions.Include(x => x.CreatedBy).FirstOrDefaultAsync(x => x.Id == id);
+            var found = _db.GetSubmission(id.Value);
             if (found == null) return NotFound();
             s = found;
             Kind = s.Kind;
             if (!User.IsAdminUser() && s.CreatedById != User.UserId()) return Forbid();
-            if (!(await _db.AllowedKinds(User)).Contains(Kind)) return Forbid();
+            if (!_db.AllowedKinds(User).Contains(Kind)) return Forbid();
             if (s.Status == SubmissionStatus.Submitted) return Forbid(); // un formulario enviado no se edita
         }
 
@@ -133,17 +131,17 @@ public class EditModel : PageModel
         s.UpdatedUtc = DateTime.UtcNow;
         if (submitting) { s.Status = SubmissionStatus.Submitted; s.SubmittedUtc = DateTime.UtcNow; }
 
-        await _db.SaveChangesAsync();
+        _db.SaveSubmission(s);
         return submitting ? RedirectToPage("/Index") : RedirectToPage(new { id = s.Id });
     }
 
-    public async Task<IActionResult> OnPostReopenAsync(int id)
+    public IActionResult OnPostReopen(int id)
     {
         if (!User.IsAdminUser()) return Forbid();
-        var s = await _db.Submissions.FindAsync(id);
+        var s = _db.GetSubmission(id);
         if (s == null) return NotFound();
         s.Status = SubmissionStatus.Draft; s.SubmittedUtc = null; s.UpdatedUtc = DateTime.UtcNow;
-        await _db.SaveChangesAsync();
+        _db.SaveSubmission(s);
         return RedirectToPage(new { id });
     }
 
@@ -162,7 +160,7 @@ public class EditModel : PageModel
 
     void Load(FormSubmission s)
     {
-        Id = s.Id; Kind = s.Kind; Status = s.Status; CreatedByName = s.CreatedBy?.FullName;
+        Id = s.Id; Kind = s.Kind; Status = s.Status; CreatedByName = s.CreatedByName;
         Header = new HeaderVm
         {
             ProjectName = s.ProjectName, ProjectNumber = s.ProjectNumber, EquipmentId = s.EquipmentId,
@@ -186,8 +184,6 @@ public class EditModel : PageModel
     void ReloadAfterError(FormSubmission s)
     {
         Id = s.Id == 0 ? null : s.Id; Status = SubmissionStatus.Draft;
-        // Evita que EF guarde el registro nuevo al no haberse llamado SaveChanges: se descarta el tracking.
-        if (s.Id == 0) _db.Entry(s).State = EntityState.Detached;
         if (Kind == FormKind.Torque && Torque.Rows.Count == 0) SeedRows();
         if (Kind == FormKind.Megger && Megger.Rows.Count == 0) SeedRows();
     }

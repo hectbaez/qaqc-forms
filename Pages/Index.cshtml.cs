@@ -1,22 +1,21 @@
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using Microsoft.EntityFrameworkCore;
 using QaqcForms.Data;
 
 namespace QaqcForms.Pages;
 
 public class IndexModel : PageModel
 {
-    readonly AppDb _db;
-    public IndexModel(AppDb db) => _db = db;
+    readonly JsonStore _db;
+    public IndexModel(JsonStore db) => _db = db;
 
     public List<FormKind> Allowed { get; set; } = new();
     public List<FormSubmission> Items { get; set; } = new();
 
-    public async Task OnGetAsync()
+    public void OnGet()
     {
-        Allowed = await _db.AllowedKinds(User);
-        var q = _db.Submissions.Include(s => s.CreatedBy).AsQueryable();
+        Allowed = _db.AllowedKinds(User);
+        IEnumerable<FormSubmission> q = _db.GetSubmissions();
         if (!User.IsAdminUser()) { var id = User.UserId(); q = q.Where(s => s.CreatedById == id); }
-        Items = await q.OrderByDescending(s => s.UpdatedUtc).Take(200).ToListAsync();
+        Items = q.OrderByDescending(s => s.UpdatedUtc).Take(200).ToList();
     }
 }

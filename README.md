@@ -1,6 +1,6 @@
 # QA/QC Forms
 
-App web en C# (ASP.NET Core Razor Pages, .NET 11, SQLite) para llenar digitalmente los formularios de campo:
+App web en C# (ASP.NET Core Razor Pages, .NET 11) para llenar digitalmente los formularios de campo:
 
 | Formulario | Documento |
 |---|---|
@@ -13,10 +13,18 @@ App web en C# (ASP.NET Core Razor Pages, .NET 11, SQLite) para llenar digitalmen
 dotnet run --urls http://localhost:5005
 ```
 
-## Datos de prueba (estáticos)
-`Data/seed.json` contiene usuarios y formularios **ficticios**. Se cargan al crear la BD vacía.
-En `Development`, `SeedData:ResetOnStart=true` recrea `qaqc.db` desde ese JSON en cada arranque,
-así los datos siempre quedan igual. Para dejar de recrearla, ponlo en `false`.
+## "Base de datos" en archivos JSON (solo para pruebas)
+No hay base de datos real. Todo se guarda en archivos JSON dentro de `Data/db/`:
+
+- `users.json` – usuarios, roles y formularios que puede llenar cada uno.
+- `submissions.json` – formularios llenados (cabecera, coordenadas y el contenido en el objeto `data`).
+
+Puedes editarlos a mano con la app detenida. Cada cambio hecho en la app (crear usuario, guardar o enviar un
+formulario) reescribe estos archivos. Para volver a los datos originales: `git checkout Data/db`.
+La carpeta se cambia con `JsonDb:Path` en `appsettings*.json`.
+
+En `users.json` puedes poner `"password": "texto"` (texto plano, **solo pruebas**); se convierte a hash al cargar.
+Los usuarios creados desde la app guardan solo `passwordHash`.
 
 | Usuario | Contraseña | Rol / formularios |
 |---|---|---|
@@ -25,7 +33,8 @@ así los datos siempre quedan igual. Para dejar de recrearla, ponlo en `false`.
 | tecnico2 | Demo-1234! | Megger, Point to Point |
 | inactivo | Demo-1234! | Desactivado (no puede ingresar) |
 
-> Solo para pruebas. En producción pon `SeedData:Enabled=false` y crea el administrador con `SeedAdmin__Password`.
+> Los datos son ficticios. Este almacenamiento no es seguro ni apto para producción
+> (un solo proceso, sin transacciones, contraseñas de ejemplo públicas).
 
 ## Coordenadas
 El navegador captura GPS al abrir el formulario y al guardar/enviar. **Enviar** exige coordenadas.

@@ -47,7 +47,7 @@
         }
         else { <span class="text-muted">—</span> }
       </td>
-      <td>@s.CreatedBy?.FullName</td>
+      <td>@s.CreatedByName</td>
       <td class="text-end"><a class="btn btn-sm btn-outline-primary" asp-page="/Forms/Edit" asp-route-id="@s.Id">@(s.Status == SubmissionStatus.Submitted ? "Ver" : "Continuar")</a></td>
     </tr>
   }
