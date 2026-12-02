@@ -6,26 +6,26 @@
 @inject IJSRuntime JS
 @inject NavigationManager Nav
 
-<PageTitle>Formulario · QA/QC Forms</PageTitle>
+<PageTitle>@L.FormName(sub?.Kind ?? FormKind.Torque) · QA/QC Forms</PageTitle>
 @if (denied)
 {
-    <div class="alert alert-warning mt-3">No tienes permiso para este formulario. <a href="">Volver al inicio</a></div>
+    <div class="alert alert-warning mt-3">@L["form.denied"] <a href="">@L["form.back"]</a></div>
 }
 else if (sub != null)
 {
     var info = FormKinds.Get(sub.Kind);
     <div class="page-head">
       <div>
-        <h4>@info.Name</h4>
-        <div class="sub">Documento: @info.DocRef@(sub.Id != 0 ? " · Llenado por " + sub.CreatedByName : "")</div>
+        <h4>@L.FormName(sub.Kind)</h4>
+        <div class="sub">@L["form.document"]: @info.DocRef@(sub.Id != 0 ? L["form.filledby", sub.CreatedByName] : "")</div>
       </div>
       <div>
-        @if (ReadOnly) { <span class="pill pill-ok">Enviado</span> } else { <span class="pill pill-draft">Borrador</span> }
+        @if (ReadOnly) { <span class="pill pill-ok">@L["status.submitted"]</span> } else { <span class="pill pill-draft">@L["status.draft"]</span> }
       </div>
     </div>
 
-    @if (error != null) { <div class="alert alert-danger">@error</div> }
-    @if (saved) { <div class="alert alert-success py-2">Borrador guardado.</div> }
+    @if (errorMsg != null) { <div class="alert alert-danger">@errorMsg</div> }
+    @if (saved) { <div class="alert alert-success py-2">@L["form.saved"]</div> }
 
     <fieldset class="card-x" disabled="@ReadOnly">
       <div class="row g-3">
@@ -44,16 +44,16 @@ else if (sub != null)
     </fieldset>
 
     <div class="action-bar"><div class="inner">
-      <a class="btn btn-outline-secondary" href="">← Volver</a>
+      <a class="btn btn-outline-secondary" href="">@L["form.backbtn"]</a>
       <span class="flex-grow-1"></span>
       @if (!ReadOnly)
       {
-        <button class="btn btn-outline-primary" @onclick="() => Save(false)">Guardar borrador</button>
-        <button class="btn btn-success" @onclick="() => Save(true)">Enviar formulario</button>
+        <button class="btn btn-outline-primary" @onclick="() => Save(false)">@L["form.savedraft"]</button>
+        <button class="btn btn-success" @onclick="() => Save(true)">@L["form.submit"]</button>
       }
       @if (ReadOnly && S.IsAdmin)
       {
-        <button class="btn btn-outline-warning" @onclick="Reopen">Reabrir para edición (admin)</button>
+        <button class="btn btn-outline-warning" @onclick="Reopen">@L["form.reopen"]</button>
       }
     </div></div>
 }
@@ -64,7 +64,7 @@ else if (sub != null)
 
     FormSubmission? sub;
     bool denied, saved;
-    string? error;
+    string? errorMsg;
     string? projectName, projectNumber, equipmentId, formDate;
     TorqueData torque = new();
     MeggerData megger = new();
@@ -76,7 +76,7 @@ else if (sub != null)
     {
         await S.InitAsync();
         if (S.User == null) return;
-        denied = false; error = null; saved = false;
+        denied = false; errorMsg = null; saved = false;
 
         if (Id == null)
         {
@@ -111,7 +111,7 @@ else if (sub != null)
 
     async Task Save(bool submit)
     {
-        error = null; saved = false;
+        errorMsg = null; saved = false;
         var s = sub!;
 
         // Coordenadas (se capturan en segundo plano desde que se abre el formulario)
@@ -123,13 +123,14 @@ else if (sub != null)
         }
         if (submit && s.EndLat == null)
         {
-            var why = await JS.InvokeAsync<string?>("qaqcGeo.error");
-            error = "No se pudieron capturar las coordenadas. " + (why ?? "Activa la ubicación del dispositivo, espera unos segundos y vuelve a intentar.");
+            var code = await JS.InvokeAsync<string?>("qaqcGeo.error");
+            var why = code switch { "denied" => L["geo.denied"], "unsupported" => L["geo.unsupported"], null => null, _ => L["geo.unavailable"] };
+            errorMsg = L["form.err.coords"] + (why ?? L["form.err.coords2"]);
             return;
         }
         if (submit && string.IsNullOrWhiteSpace(equipmentId))
         {
-            error = "El equipo (Equipment ID / Equip. Name) es obligatorio para enviar.";
+            errorMsg = L["form.err.equipment"];
             return;
         }
 
@@ -171,6 +172,7 @@ else if (sub != null)
 
     public async ValueTask DisposeAsync()
     {
+        Dispose();
         try { await JS.InvokeVoidAsync("qaqcGeo.stop"); } catch { /* la página ya se cerró */ }
     }
 }

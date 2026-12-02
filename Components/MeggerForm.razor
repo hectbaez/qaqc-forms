@@ -44,9 +44,9 @@
   </tbody>
 </table>
 </div>
-<button type="button" class="btn btn-sm btn-outline-secondary" id="addRow" @onclick="() => Data.Rows.Add(new MeggerRow())">+ Agregar fila</button>
+<button type="button" class="btn btn-sm btn-outline-secondary" id="addRow" @onclick="() => Data.Rows.Add(new MeggerRow())">@L["addrow"]</button>
 
-<p class="small text-danger mt-3 mb-1">NOTA: verifique todos los puntos de prueba antes de operar el megóhmetro. NO pruebe en circuitos energizados ni en dispositivos electrónicos de potencia. No probar los cables puede causar daños al equipo, descargas, quemaduras o la muerte.</p>
+<p class="small text-danger mt-3 mb-1">@L["m.note"]</p>
 <div class="section-title">VERIFICATION SIGN OFF</div>
 <div class="row g-2">
   <SignOffEditor Label="Electrical Tester" Value="Data.Tester" />

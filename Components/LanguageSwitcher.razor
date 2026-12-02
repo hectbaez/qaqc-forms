@@ -1,0 +1,4 @@
+<div class="lang-switch" title="@L["language"]">
+    <button type="button" class="@(L.Lang == "en" ? "on" : "")" @onclick='() => L.SetAsync("en")'>EN</button>
+    <button type="button" class="@(L.Lang == "es" ? "on" : "")" @onclick='() => L.SetAsync("es")'>ES</button>
+</div>

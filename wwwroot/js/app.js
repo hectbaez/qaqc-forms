@@ -4,10 +4,10 @@ window.qaqcGeo = (function () {
   return {
     start() {
       if (watchId !== null) return;
-      if (!('geolocation' in navigator)) { error = 'Este navegador no soporta geolocalización.'; return; }
+      if (!('geolocation' in navigator)) { error = 'unsupported'; return; }
       watchId = navigator.geolocation.watchPosition(
         p => { error = null; last = { lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy }; },
-        e => { error = e.code === 1 ? 'Permiso de ubicación denegado. Actívalo en el navegador.' : (e.message || 'Ubicación no disponible.'); },
+        e => { error = e.code === 1 ? 'denied' : 'unavailable'; },
         { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 });
     },
     stop() { if (watchId !== null) { navigator.geolocation.clearWatch(watchId); watchId = null; } },

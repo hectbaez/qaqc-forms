@@ -161,3 +161,12 @@ fieldset:disabled .form-control, fieldset:disabled .form-select { background: #f
 .test-badge { font-size: .72rem; font-weight: 700; background: #fef3c7; color: #b45309; padding: .2rem .6rem; border-radius: 999px; }
 .btn-link-plain { background: none; border: 0; color: var(--brand); padding: 0; }
 a.nav-link-item { cursor: pointer; }
+
+/* ===== Selector de idioma ===== */
+.lang-switch { display: inline-flex; background: #e2e8f0; border-radius: 999px; padding: 2px; }
+.lang-switch button { border: 0; background: transparent; border-radius: 999px; padding: .2rem .7rem; font-size: .75rem; font-weight: 700; color: #475569; }
+.lang-switch button.on { background: var(--brand); color: #fff; }
+.sidebar .lang-switch { background: #1e293b; }
+.sidebar .lang-switch button { color: #94a3b8; }
+.sidebar .lang-switch button.on { background: var(--brand); color: #fff; }
+.login-lang { position: absolute; top: 1rem; right: 1rem; }

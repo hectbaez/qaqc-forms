@@ -3,30 +3,30 @@
 @inject DataStore Db
 @inject IJSRuntime JS
 
-<PageTitle>Datos de prueba · QA/QC Forms</PageTitle>
+<PageTitle>@L["data.title"] · QA/QC Forms</PageTitle>
 @if (S.IsAdmin)
 {
-    <div class="page-head"><div><h4>Datos de prueba</h4>
-      <div class="sub">Este sitio es estático: los datos iniciales salen de <code>wwwroot/data/*.json</code> y tus cambios se guardan solo en este navegador.</div></div></div>
+    <div class="page-head"><div><h4>@L["data.title"]</h4>
+      <div class="sub">@((MarkupString)L["data.sub"])</div></div></div>
     <div class="card-x">
-      <h6>Restablecer</h6>
-      <p class="text-muted">Borra los cambios hechos en este navegador y vuelve a cargar los JSON originales.</p>
-      <button class="btn btn-outline-danger" @onclick="Reset">Restablecer datos originales</button>
-      @if (msg != null) { <span class="ms-3 text-success">@msg</span> }
+      <h6>@L["data.reset.title"]</h6>
+      <p class="text-muted">@L["data.reset.text"]</p>
+      <button class="btn btn-outline-danger" @onclick="Reset">@L["data.reset.btn"]</button>
+      @if (done) { <span class="ms-3 text-success">@L["data.reset.done"]</span> }
     </div>
     <div class="card-x">
-      <h6>Exportar</h6>
-      <p class="text-muted">Descarga el estado actual como JSON (por ejemplo para reemplazar los archivos del repositorio).</p>
-      <button class="btn btn-outline-primary me-2" @onclick="ExportUsers">Descargar users.json</button>
-      <button class="btn btn-outline-primary" @onclick="ExportSubs">Descargar submissions.json</button>
+      <h6>@L["data.export.title"]</h6>
+      <p class="text-muted">@L["data.export.text"]</p>
+      <button class="btn btn-outline-primary me-2" @onclick="ExportUsers">@L["data.export.users"]</button>
+      <button class="btn btn-outline-primary" @onclick="ExportSubs">@L["data.export.subs"]</button>
     </div>
 }
-else if (S.User != null) { <div class="alert alert-warning mt-3">No tienes permiso para ver esta página.</div> }
+else if (S.User != null) { <div class="alert alert-warning mt-3">@L["noperm"]</div> }
 
 @code {
-    string? msg;
+    bool done;
     protected override async Task OnInitializedAsync() => await S.InitAsync();
-    async Task Reset() { await Db.ResetAsync(); msg = "Datos restablecidos."; }
+    async Task Reset() { await Db.ResetAsync(); done = true; }
     async Task ExportUsers() => await JS.InvokeVoidAsync("qaqcDownload", "users.json", Db.ExportUsers());
     async Task ExportSubs() => await JS.InvokeVoidAsync("qaqcDownload", "submissions.json", Db.ExportSubmissions());
 }

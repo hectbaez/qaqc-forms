@@ -26,6 +26,10 @@ https://hectbaez.github.io/qaqc-forms/
 | tecnico2 | Demo-1234! | Megger, Point to Point |
 | inactivo | Demo-1234! | Desactivado (no puede ingresar) |
 
+## Idioma / Language
+English y Español. El selector `EN | ES` está en el menú lateral (y en la pantalla de login). Por defecto usa el idioma del navegador y se recuerda la elección.
+To add or change texts, edit `Services/Loc.cs`.
+
 ## Coordenadas
 Se capturan con la geolocalización del navegador al abrir el formulario y al guardar/enviar.
 **Enviar** exige coordenadas. Requiere HTTPS (github.io lo es) o `localhost`.

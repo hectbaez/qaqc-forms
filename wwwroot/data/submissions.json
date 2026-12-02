@@ -1,35 +1,35 @@
 [
   {
-    "id": 1, "kind": "Torque", "status": "Submitted", "createdById": 2, "createdByName": "Técnico Torque",
+    "id": 1, "kind": "Torque", "status": "Submitted", "createdById": 2, "createdByName": "Torque Technician",
     "projectName": "Proyecto Demo", "projectNumber": "DEMO-001", "equipmentId": "SWBD-DEMO-1", "formDate": "2026-12-01",
     "startLat": 32.776664, "startLng": -96.796988, "startAccuracyM": 6.5, "startCapturedUtc": "2026-12-01T15:00:00Z",
     "endLat": 32.776664, "endLng": -96.796988, "endAccuracyM": 6.5, "endCapturedUtc": "2026-12-01T15:20:00Z",
     "createdUtc": "2026-12-01T15:00:00Z", "updatedUtc": "2026-12-01T15:20:00Z", "submittedUtc": "2026-12-01T15:20:00Z",
     "data": {
-      "Location": "Sala eléctrica A",
+      "Location": "Electrical room A",
       "ToolManufacturer": "Acme Tools", "ToolModel": "TW-500", "ToolSerial": "SN-0001", "ToolCalDate": "2026-06-15",
       "Rows": [
         { "ConductorSpec": "1", "TorqueSource": "3", "WireSets": "12", "WireSize": "(3) 750 KCMIL AL", "ItemTorque": "UB [TX-1A]", "BoltSize": "1/2\"", "ConnectionType": "1", "Quantity": "36", "TorqueValue": "500 in-lb", "TorquePainted": "Yes" },
         { "ConductorSpec": "2", "TorqueSource": "3", "WireSets": "1",  "WireSize": "(1) 750 KCMIL CU", "ItemTorque": "UB [TX-1A]", "BoltSize": "1/2\"", "ConnectionType": "2", "Quantity": "2",  "TorqueValue": "375 in-lb", "TorquePainted": "Yes" },
         { "ConductorSpec": "1", "TorqueSource": "2", "WireSets": "3",  "WireSize": "(3) 400 KCMIL CU", "ItemTorque": "FB [CH-01-1A]", "SetScrewSize": "5/16\"", "ConnectionType": "2", "Quantity": "9", "TorqueValue": "275 in-lb", "TorquePainted": "No" }
       ],
-      "Comments": "Datos de ejemplo.",
-      "Installer": { "Name": "Instalador Demo", "Date": "2026-12-01" },
-      "Foreman": { "Name": "Capataz Demo", "Date": "2026-12-01" },
+      "Comments": "Sample data.",
+      "Installer": { "Name": "Demo Installer", "Date": "2026-12-01" },
+      "Foreman": { "Name": "Demo Foreman", "Date": "2026-12-01" },
       "QaQcTech": { "Name": "QA/QC Demo", "Date": "2026-12-01" },
-      "Superintendent": { "Name": "Superintendente Demo", "Date": "2026-12-01" }
+      "Superintendent": { "Name": "Demo Superintendent", "Date": "2026-12-01" }
     }
   },
   {
-    "id": 2, "kind": "Torque", "status": "Draft", "createdById": 2, "createdByName": "Técnico Torque",
+    "id": 2, "kind": "Torque", "status": "Draft", "createdById": 2, "createdByName": "Torque Technician",
     "projectName": "Proyecto Demo", "projectNumber": "DEMO-001", "equipmentId": "MDP-DEMO-1", "formDate": "2026-12-02",
     "startLat": 32.7767, "startLng": -96.7970, "startAccuracyM": 12, "startCapturedUtc": "2026-12-02T14:00:00Z",
     "endLat": 32.7767, "endLng": -96.7970, "endAccuracyM": 12, "endCapturedUtc": "2026-12-02T14:05:00Z",
     "createdUtc": "2026-12-02T14:00:00Z", "updatedUtc": "2026-12-02T14:05:00Z",
-    "data": { "Location": "Sala eléctrica B", "Rows": [ { "ConductorSpec": "1", "WireSize": "(3) 600 KCMIL AL", "ItemTorque": "RIB [UPS-1A-1]" } ] }
+    "data": { "Location": "Electrical room B", "Rows": [ { "ConductorSpec": "1", "WireSize": "(3) 600 KCMIL AL", "ItemTorque": "RIB [UPS-1A-1]" } ] }
   },
   {
-    "id": 3, "kind": "Megger", "status": "Submitted", "createdById": 3, "createdByName": "Técnico Pruebas",
+    "id": 3, "kind": "Megger", "status": "Submitted", "createdById": 3, "createdByName": "Testing Technician",
     "projectName": "Proyecto Demo", "projectNumber": "DEMO-001", "equipmentId": "MDP-DEMO-1", "formDate": "2026-12-01",
     "startLat": 32.7770, "startLng": -96.7965, "startAccuracyM": 8, "startCapturedUtc": "2026-12-01T16:00:00Z",
     "endLat": 32.7770, "endLng": -96.7965, "endAccuracyM": 8, "endCapturedUtc": "2026-12-01T16:30:00Z",
@@ -41,23 +41,23 @@
           "PgA": "5000", "PgB": "5100", "PgC": "4900", "PpAB": "5200", "PpBC": "5000", "PpCA": "5100",
           "PnNA": "4800", "PnNB": "4900", "PnNC": "5000", "PnNG": "4700", "Units": "MΩ" }
       ],
-      "Tester": { "Name": "Probador Demo", "Date": "2026-12-01" },
-      "Foreman": { "Name": "Capataz Demo", "Date": "2026-12-01" }
+      "Tester": { "Name": "Demo Tester", "Date": "2026-12-01" },
+      "Foreman": { "Name": "Demo Foreman", "Date": "2026-12-01" }
     }
   },
   {
-    "id": 4, "kind": "Ptp", "status": "Submitted", "createdById": 3, "createdByName": "Técnico Pruebas",
+    "id": 4, "kind": "Ptp", "status": "Submitted", "createdById": 3, "createdByName": "Testing Technician",
     "projectName": "Proyecto Demo", "projectNumber": "DEMO-001", "equipmentId": "MDP-DEMO-1", "formDate": "2026-12-02",
     "startLat": 32.7771, "startLng": -96.7968, "startAccuracyM": 5, "startCapturedUtc": "2026-12-02T15:00:00Z",
     "endLat": 32.7771, "endLng": -96.7968, "endAccuracyM": 5, "endCapturedUtc": "2026-12-02T15:10:00Z",
     "createdUtc": "2026-12-02T15:00:00Z", "updatedUtc": "2026-12-02T15:10:00Z", "submittedUtc": "2026-12-02T15:10:00Z",
     "data": {
       "TesterInfo": "Acme / CT-100 / SN-777", "TesterCalDate": "2026-04-01", "FedFrom": "SWBD-DEMO-1", "EmerFedFrom": "GEN-DEMO-1",
-      "LockoutReview": "YES", "MatchesOneLine": "YES", "MatchesOneLineComments": "Coincide con el diagrama unifilar.",
+      "LockoutReview": "YES", "MatchesOneLine": "YES", "MatchesOneLineComments": "Matches the one-line diagram.",
       "PhasePhaseAB": true, "PhasePhaseBC": true, "PhasePhaseCA": true,
       "PhaseNeutralAN": true, "PhaseNeutralBN": true, "PhaseNeutralCN": true,
       "PhaseGroundAG": true, "PhaseGroundBG": true, "PhaseGroundCG": true,
-      "Tester": { "Name": "Probador Demo", "Date": "2026-12-02" }
+      "Tester": { "Name": "Demo Tester", "Date": "2026-12-02" }
     }
   }
 ]

@@ -3,43 +3,41 @@
 @inject Session S
 @inject NavigationManager Nav
 
-<PageTitle>Ingresar · QA/QC Forms</PageTitle>
+<PageTitle>@L["login.enter"] · QA/QC Forms</PageTitle>
+<div class="login-lang"><LanguageSwitcher /></div>
 <div class="login-wrap">
   <div class="login-card">
     <div class="logo">✔</div>
-    <h3 class="text-center mb-1">Bienvenido</h3>
-    <p class="text-center text-muted mb-4">Ingresa para llenar tus formularios QA/QC</p>
+    <h3 class="text-center mb-1">@L["login.welcome"]</h3>
+    <p class="text-center text-muted mb-4">@L["login.subtitle"]</p>
     <EditForm Model="this" OnSubmit="Submit">
-      @if (error != null) { <div class="alert alert-danger py-2">@error</div> }
-      <div class="mb-3"><label class="form-label">Usuario</label>
+      @if (error) { <div class="alert alert-danger py-2">@L["login.error"]</div> }
+      <div class="mb-3"><label class="form-label">@L["login.user"]</label>
         <input class="form-control form-control-lg" @bind="username" autocomplete="username" autofocus /></div>
-      <div class="mb-4"><label class="form-label">Contraseña</label>
+      <div class="mb-4"><label class="form-label">@L["login.password"]</label>
         <input type="password" class="form-control form-control-lg" @bind="password" autocomplete="current-password" /></div>
-      <button class="btn btn-primary btn-lg w-100" disabled="@busy">Entrar</button>
+      <button class="btn btn-primary btn-lg w-100" disabled="@busy">@L["login.enter"]</button>
     </EditForm>
-    <div class="alert alert-warning small mt-4 mb-0">
-      <strong>Modo pruebas.</strong> Datos ficticios guardados solo en tu navegador.<br />
-      Prueba con <code>admin</code> / <code>Admin-Demo-2026!</code> o <code>tecnico1</code> / <code>Demo-1234!</code>.
-    </div>
+    <div class="alert alert-warning small mt-4 mb-0">@((MarkupString)L["login.hint"])</div>
   </div>
 </div>
 
 @code {
     string username = "", password = "";
-    string? error;
-    bool busy;
+    bool error, busy;
 
     protected override async Task OnInitializedAsync()
     {
+        await L.InitAsync();
         await S.InitAsync();
         if (S.User != null) Nav.NavigateTo("");
     }
 
     async Task Submit()
     {
-        busy = true; error = null;
+        busy = true; error = false;
         if (await S.LoginAsync(username, password)) Nav.NavigateTo("");
-        else error = "Usuario o contraseña incorrectos.";
+        else error = true;
         busy = false;
     }
 }

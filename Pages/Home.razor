@@ -3,16 +3,16 @@
 @inject DataStore Db
 @using System.Globalization
 
-<PageTitle>Mis formularios · QA/QC Forms</PageTitle>
+<PageTitle>@L["home.title"] · QA/QC Forms</PageTitle>
 @if (S.User != null)
 {
     <div class="page-head">
-      <div><h4>Mis formularios</h4><div class="sub">Crea un formulario nuevo o continúa uno existente.</div></div>
+      <div><h4>@L["home.title"]</h4><div class="sub">@L["home.sub"]</div></div>
     </div>
 
     @if (!allowed.Any())
     {
-        <div class="alert alert-info">No tienes formularios asignados. Pide al administrador que te asigne permisos.</div>
+        <div class="alert alert-info">@L["home.noforms"]</div>
     }
     <div class="new-grid">
     @foreach (var k in allowed)
@@ -20,25 +20,25 @@
         var info = FormKinds.Get(k);
         <a class="new-card" href="form/new/@((int)k)">
           <span class="ico">@Icon(k)</span>
-          <span><span class="t d-block">@info.Name</span><span class="d">@info.DocRef · + Nuevo</span></span>
+          <span><span class="t d-block">@L.FormName(k)</span><span class="d">@info.DocRef · @L["home.new"]</span></span>
         </a>
     }
     </div>
 
-    <h5 class="mb-2">@(S.IsAdmin ? "Todos los formularios" : "Formularios llenados")</h5>
+    <h5 class="mb-2">@L[S.IsAdmin ? "home.all" : "home.mine"]</h5>
     <div class="table-wrap table-responsive">
     <table class="table table-hover align-middle">
-      <thead><tr><th>#</th><th>Formulario</th><th>Equipo</th><th>Fecha</th><th>Estado</th><th>Coordenadas</th><th>Llenado por</th><th></th></tr></thead>
+      <thead><tr><th>#</th><th>@L["th.form"]</th><th>@L["th.equipment"]</th><th>@L["th.date"]</th><th>@L["th.status"]</th><th>@L["th.coords"]</th><th>@L["th.by"]</th><th></th></tr></thead>
       <tbody>
       @foreach (var s in items)
       {
         var lat = s.EndLat ?? s.StartLat; var lng = s.EndLng ?? s.StartLng;
         <tr>
           <td class="text-muted">@s.Id</td>
-          <td class="fw-semibold">@Icon(s.Kind) @FormKinds.Get(s.Kind).Name</td>
+          <td class="fw-semibold">@Icon(s.Kind) @L.FormName(s.Kind)</td>
           <td>@s.EquipmentId</td>
           <td>@s.FormDate?.ToString("yyyy-MM-dd")</td>
-          <td><span class="pill @(s.Status == SubmissionStatus.Submitted ? "pill-ok" : "pill-draft")">@(s.Status == SubmissionStatus.Submitted ? "Enviado" : "Borrador")</span></td>
+          <td><span class="pill @(s.Status == SubmissionStatus.Submitted ? "pill-ok" : "pill-draft")">@L[s.Status == SubmissionStatus.Submitted ? "status.submitted" : "status.draft"]</span></td>
           <td>
             @if (lat != null)
             {
@@ -47,10 +47,10 @@
             else { <span class="text-muted">—</span> }
           </td>
           <td>@s.CreatedByName</td>
-          <td class="text-end"><a class="btn btn-sm btn-outline-primary" href="form/@s.Id">@(s.Status == SubmissionStatus.Submitted ? "Ver" : "Continuar")</a></td>
+          <td class="text-end"><a class="btn btn-sm btn-outline-primary" href="form/@s.Id">@L[s.Status == SubmissionStatus.Submitted ? "view" : "continue"]</a></td>
         </tr>
       }
-      @if (!items.Any()) { <tr><td colspan="8" class="text-center text-muted py-4">Aún no hay formularios.</td></tr> }
+      @if (!items.Any()) { <tr><td colspan="8" class="text-center text-muted py-4">@L["home.empty"]</td></tr> }
       </tbody>
     </table>
     </div>

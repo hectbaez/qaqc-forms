@@ -10,5 +10,6 @@ builder.RootComponents.Add<HeadOutlet>("head::after");
 builder.Services.AddSingleton(sp => new HttpClient { BaseAddress = new Uri(builder.HostEnvironment.BaseAddress) });
 builder.Services.AddSingleton<DataStore>();
 builder.Services.AddSingleton<Session>();
+builder.Services.AddSingleton<Loc>();
 
 await builder.Build().RunAsync();

@@ -5,10 +5,10 @@
   <div class="col-md-3"><label class="form-label">Emer. Fed From</label><input class="form-control form-control-sm" @bind="Data.EmerFedFrom" /></div>
 </div>
 
-<div class="section-title">PRELIMINARY STEPS — marcar YES, NO o N/A</div>
+<div class="section-title">@L["p.prelim"]</div>
 <div class="table-responsive">
 <table class="table table-bordered table-sm align-middle">
-  <thead><tr><th>Checklist</th><th style="width:230px">Respuesta</th><th>Comments</th></tr></thead>
+  <thead><tr><th>Checklist</th><th style="width:230px">@L["p.answer"]</th><th>Comments</th></tr></thead>
   <tbody>
     <tr><td>REVIEW Lockout Tagout from all Sources. Apply Lock to all Connected Sources.</td>
         <td><YesNoNa @bind-Value="Data.LockoutReview" /></td><td><input class="form-control form-control-sm" @bind="Data.LockoutComments" /></td></tr>
@@ -18,10 +18,10 @@
 </table>
 </div>
 
-<div class="section-title">POINT TO POINT VERIFICATION — marcar cuando la continuidad esté confirmada</div>
+<div class="section-title">@L["p.verif"]</div>
 <div class="table-responsive">
 <table class="table table-bordered table-sm align-middle">
-  <thead><tr><th>Checklist</th><th>Continuidad confirmada</th><th>Comments</th></tr></thead>
+  <thead><tr><th>Checklist</th><th>@L["p.confirmed"]</th><th>Comments</th></tr></thead>
   <tbody>
     <tr><td>Phase to Phase</td>
         <td><div class="d-flex gap-3">

@@ -1,38 +1,41 @@
 @inherits LayoutComponentBase
+@inject Loc L
+@implements IDisposable
 @inject Session S
 @inject NavigationManager Nav
 
 @if (S.User is null)
 {
-    <div class="boot"><div class="logo">✔</div><p>Cargando…</p></div>
+    <div class="boot"><div class="logo">✔</div><p>@L["loading"]</p></div>
 }
 else
 {
     <div class="app-shell @(open ? "side-open" : "")">
         <aside class="sidebar">
             <a class="brand" href="" @onclick="Close"><span class="logo">✔</span><span>QA/QC Forms</span></a>
-            <div class="nav-label">Menú</div>
+            <div class="nav-label">@L["menu"]</div>
             <nav class="side-nav" @onclick="Close">
-                <NavLink href="" Match="NavLinkMatch.All"><span class="ni">📋</span> Mis formularios</NavLink>
+                <NavLink href="" Match="NavLinkMatch.All"><span class="ni">📋</span> @L["nav.forms"]</NavLink>
                 @if (S.IsAdmin)
                 {
-                    <div class="nav-label">Administración</div>
-                    <NavLink href="admin/users"><span class="ni">👥</span> Usuarios y permisos</NavLink>
-                    <NavLink href="admin/data"><span class="ni">🗄️</span> Datos de prueba</NavLink>
+                    <div class="nav-label">@L["nav.admin"]</div>
+                    <NavLink href="admin/users"><span class="ni">👥</span> @L["nav.users"]</NavLink>
+                    <NavLink href="admin/data"><span class="ni">🗄️</span> @L["nav.data"]</NavLink>
                 }
             </nav>
+            <div class="px-2 pb-2"><LanguageSwitcher /></div>
             <div class="side-user">
                 <span class="avatar">@S.User.FullName.Trim()[..1].ToUpperInvariant()</span>
-                <div class="who"><div class="n">@S.User.FullName</div><div class="r">@(S.IsAdmin ? "Administrador" : "Usuario")</div></div>
-                <button class="btn-logout" title="Salir" @onclick="Logout">⎋</button>
+                <div class="who"><div class="n">@S.User.FullName</div><div class="r">@L.Role(S.IsAdmin)</div></div>
+                <button class="btn-logout" title="@L["signout"]" @onclick="Logout">⎋</button>
             </div>
         </aside>
         <div class="sidebar-backdrop" @onclick="Close"></div>
         <div class="content-area">
             <header class="top-header">
-                <button class="burger" aria-label="Menú" @onclick="() => open = !open">☰</button>
+                <button class="burger" aria-label="Menu" @onclick="() => open = !open">☰</button>
                 <div class="crumb">QA/QC Forms</div>
-                <span class="test-badge ms-auto">MODO PRUEBAS · datos en este navegador</span>
+                <span class="test-badge ms-auto">@L["badge"]</span>
             </header>
             <main class="container-main">@Body</main>
         </div>
@@ -44,11 +47,15 @@ else
 
     protected override async Task OnInitializedAsync()
     {
+        await L.InitAsync();
+        L.Changed += OnLang;
         await S.InitAsync();
         if (S.User is null) Nav.NavigateTo("login");
     }
 
+    void OnLang() => InvokeAsync(StateHasChanged);
     void Close() => open = false;
+    public void Dispose() => L.Changed -= OnLang;
 
     async Task Logout()
     {
