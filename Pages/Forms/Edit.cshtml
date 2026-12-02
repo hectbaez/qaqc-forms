@@ -1,0 +1,132 @@
+@page "{id:int?}"
+@model QaqcForms.Pages.Forms.EditModel
+@using static QaqcForms.Pages.FormUi
+@{
+    var info = FormKinds.Get(Model.Kind);
+    ViewData["Title"] = info.Name;
+    var qs = Model.Id == null ? $"?kind={(int)Model.Kind}" : "";
+}
+
+<div class="page-head">
+  <div>
+    <h4>@info.Name</h4>
+    <div class="sub">Documento: @info.DocRef@(Model.CreatedByName != null ? " · Llenado por " + Model.CreatedByName : "")</div>
+  </div>
+  <div>
+    @if (Model.ReadOnly) { <span class="pill pill-ok">Enviado</span> }
+    else { <span class="pill pill-draft">Borrador</span> }
+  </div>
+</div>
+
+@if (Model.Error != null) { <div class="alert alert-danger">@Model.Error</div> }
+
+<div id="geoBox" class="geo-box wait mb-3">
+  <strong>Ubicación:</strong> <span id="geoText">solicitando permiso de ubicación…</span>
+</div>
+
+<form method="post" id="mainForm" action="@(Model.Id == null ? "/Forms/Edit" + qs : "/Forms/Edit/" + Model.Id)">
+  @Html.AntiForgeryToken()
+  <input type="hidden" name="Geo.StartLat" id="sLat" value="@Model.Geo.StartLat?.ToString(System.Globalization.CultureInfo.InvariantCulture)" />
+  <input type="hidden" name="Geo.StartLng" id="sLng" value="@Model.Geo.StartLng?.ToString(System.Globalization.CultureInfo.InvariantCulture)" />
+  <input type="hidden" name="Geo.StartAcc" id="sAcc" value="@Model.Geo.StartAcc?.ToString(System.Globalization.CultureInfo.InvariantCulture)" />
+  <input type="hidden" name="Geo.EndLat" id="eLat" value="@Model.Geo.EndLat?.ToString(System.Globalization.CultureInfo.InvariantCulture)" />
+  <input type="hidden" name="Geo.EndLng" id="eLng" value="@Model.Geo.EndLng?.ToString(System.Globalization.CultureInfo.InvariantCulture)" />
+  <input type="hidden" name="Geo.EndAcc" id="eAcc" value="@Model.Geo.EndAcc?.ToString(System.Globalization.CultureInfo.InvariantCulture)" />
+
+  <fieldset class="card-x" @(Model.ReadOnly ? "disabled" : "")>
+    <div class="row g-3">
+      <div class="col-md-3"><label class="form-label mb-0">Project Name</label>@In("Header.ProjectName", Model.Header.ProjectName)</div>
+      <div class="col-md-3"><label class="form-label mb-0">Project #</label>@In("Header.ProjectNumber", Model.Header.ProjectNumber)</div>
+      <div class="col-md-3"><label class="form-label mb-0">@(Model.Kind == FormKind.Ptp ? "Equip. Name" : "Equipment ID")</label>@In("Header.EquipmentId", Model.Header.EquipmentId)</div>
+      <div class="col-md-3"><label class="form-label mb-0">Date</label>@In("Header.FormDate", Model.Header.FormDate, "date")</div>
+    </div>
+
+    @switch (Model.Kind)
+    {
+        case FormKind.Torque: <partial name="_Torque" model="Model" /> break;
+        case FormKind.Megger: <partial name="_Megger" model="Model" /> break;
+        case FormKind.Ptp:    <partial name="_Ptp" model="Model" /> break;
+    }
+  </fieldset>
+
+  <div class="action-bar"><div class="inner">
+    <a class="btn btn-outline-secondary" asp-page="/Index">← Volver</a>
+    <span class="flex-grow-1"></span>
+    @if (!Model.ReadOnly)
+    {
+      <button name="op" value="save" class="btn btn-outline-primary">Guardar borrador</button>
+      <button name="op" value="submit" class="btn btn-success" id="btnSubmit">Enviar formulario</button>
+    }
+    @if (Model.CanReopen)
+    {
+      <button type="submit" form="reopenForm" class="btn btn-outline-warning">Reabrir para edición (admin)</button>
+    }
+  </div></div>
+</form>
+
+@if (Model.CanReopen)
+{
+  <form method="post" id="reopenForm" asp-page-handler="Reopen" asp-route-id="@Model.Id"></form>
+}
+
+@section Scripts {
+<script>
+(function () {
+  const $ = id => document.getElementById(id);
+  const box = $('geoBox'), txt = $('geoText');
+  const readOnly = @(Model.ReadOnly ? "true" : "false");
+
+  function setState(cls, msg) { box.className = 'geo-box ' + cls + ' mb-3'; txt.textContent = msg; }
+  function fmt(n) { return Number(n).toFixed(6); }
+
+  if (readOnly) {
+    if ($('eLat').value) setState('', 'Capturada al enviar: ' + $('eLat').value + ', ' + $('eLng').value + ' (±' + Math.round($('eAcc').value||0) + ' m)');
+    else setState('err', 'Este formulario no tiene coordenadas registradas.');
+    return;
+  }
+  if (!('geolocation' in navigator)) { setState('err', 'Este navegador no soporta geolocalización.'); return; }
+  if (!window.isSecureContext)
+    setState('err', 'La ubicación solo funciona con HTTPS o localhost. Abre la app usando https://.');
+
+  navigator.geolocation.watchPosition(pos => {
+    const c = pos.coords;
+    $('eLat').value = c.latitude; $('eLng').value = c.longitude; $('eAcc').value = c.accuracy;
+    if (!$('sLat').value) { $('sLat').value = c.latitude; $('sLng').value = c.longitude; $('sAcc').value = c.accuracy; }
+    setState('', 'Capturada: ' + fmt(c.latitude) + ', ' + fmt(c.longitude) + '  (precisión ±' + Math.round(c.accuracy) + ' m)');
+  }, err => {
+    const m = { 1: 'Permiso de ubicación denegado. Actívalo en el navegador para poder enviar el formulario.',
+                2: 'Ubicación no disponible.', 3: 'Tiempo de espera agotado obteniendo la ubicación.' };
+    setState('err', m[err.code] || err.message);
+  }, { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 });
+
+  $('mainForm').addEventListener('submit', e => {
+    const isSubmit = e.submitter && e.submitter.value === 'submit';
+    if (isSubmit && !$('eLat').value) {
+      e.preventDefault();
+      alert('No hay coordenadas capturadas todavía. Permite el acceso a la ubicación y espera a que aparezcan.');
+      return;
+    }
+    if (isSubmit && !confirm('¿Enviar el formulario? Ya no podrá editarse.')) { e.preventDefault(); return; }
+    reindex();
+  });
+
+  // ----- Filas dinámicas -----
+  const tbody = document.getElementById('rows'), tpl = document.getElementById('rowTpl');
+  function reindex() {
+    if (!tbody) return;
+    [...tbody.querySelectorAll('tr')].forEach((tr, i) => {
+      tr.querySelectorAll('[name]').forEach(el => el.name = el.name.replace(/\.Rows\[[^\]]*\]/, '.Rows[' + i + ']'));
+    });
+  }
+  if (tbody && tpl) {
+    document.getElementById('addRow').addEventListener('click', () => {
+      tbody.appendChild(tpl.content.cloneNode(true)); reindex();
+    });
+    tbody.addEventListener('click', e => {
+      if (e.target.classList.contains('btn-remove')) { e.target.closest('tr').remove(); reindex(); }
+    });
+  }
+})();
+</script>
+}
+

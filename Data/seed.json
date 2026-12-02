@@ -1,0 +1,64 @@
+{
+  "_comment": "DATOS DE PRUEBA FICTICIOS. Se cargan al crear la BD vacía. Las contraseñas son solo para pruebas. Los nombres de campos dentro de 'data' coinciden con TorqueData / MeggerData / PtpData.",
+  "users": [
+    { "username": "admin",     "fullName": "Administrador Demo", "password": "Admin-Demo-2026!", "isAdmin": true },
+    { "username": "tecnico1",  "fullName": "Técnico Torque",     "password": "Demo-1234!", "forms": ["Torque"] },
+    { "username": "tecnico2",  "fullName": "Técnico Pruebas",    "password": "Demo-1234!", "forms": ["Megger", "Ptp"] },
+    { "username": "inactivo",  "fullName": "Usuario Inactivo",   "password": "Demo-1234!", "isActive": false, "forms": ["Torque"] }
+  ],
+  "submissions": [
+    {
+      "kind": "Torque", "status": "Submitted", "createdBy": "tecnico1",
+      "projectName": "Proyecto Demo", "projectNumber": "DEMO-001", "equipmentId": "SWBD-DEMO-1", "formDate": "2026-12-01",
+      "lat": 32.776664, "lng": -96.796988, "accuracy": 6.5,
+      "data": {
+        "Location": "Sala eléctrica A",
+        "ToolManufacturer": "Acme Tools", "ToolModel": "TW-500", "ToolSerial": "SN-0001", "ToolCalDate": "2026-06-15",
+        "Rows": [
+          { "ConductorSpec": "1", "TorqueSource": "3", "WireSets": "12", "WireSize": "(3) 750 KCMIL AL", "ItemTorque": "UB [TX-1A]", "BoltSize": "1/2\"", "ConnectionType": "1", "Quantity": "36", "TorqueValue": "500 in-lb", "TorquePainted": "Yes" },
+          { "ConductorSpec": "2", "TorqueSource": "3", "WireSets": "1",  "WireSize": "(1) 750 KCMIL CU", "ItemTorque": "UB [TX-1A]", "BoltSize": "1/2\"", "ConnectionType": "2", "Quantity": "2",  "TorqueValue": "375 in-lb", "TorquePainted": "Yes" },
+          { "ConductorSpec": "1", "TorqueSource": "2", "WireSets": "3",  "WireSize": "(3) 400 KCMIL CU", "ItemTorque": "FB [CH-01-1A]", "SetScrewSize": "5/16\"", "ConnectionType": "2", "Quantity": "9",  "TorqueValue": "275 in-lb", "TorquePainted": "No" }
+        ],
+        "Comments": "Datos de ejemplo.",
+        "Installer": { "Name": "Instalador Demo", "Date": "2026-12-01" },
+        "Foreman": { "Name": "Capataz Demo", "Date": "2026-12-01" },
+        "QaQcTech": { "Name": "QA/QC Demo", "Date": "2026-12-01" },
+        "Superintendent": { "Name": "Superintendente Demo", "Date": "2026-12-01" }
+      }
+    },
+    {
+      "kind": "Torque", "status": "Draft", "createdBy": "tecnico1",
+      "projectName": "Proyecto Demo", "projectNumber": "DEMO-001", "equipmentId": "MDP-DEMO-1", "formDate": "2026-12-02",
+      "lat": 32.7767, "lng": -96.7970, "accuracy": 12,
+      "data": { "Location": "Sala eléctrica B", "Rows": [ { "ConductorSpec": "1", "WireSize": "(3) 600 KCMIL AL", "ItemTorque": "RIB [UPS-1A-1]" } ] }
+    },
+    {
+      "kind": "Megger", "status": "Submitted", "createdBy": "tecnico2",
+      "projectName": "Proyecto Demo", "projectNumber": "DEMO-001", "equipmentId": "MDP-DEMO-1", "formDate": "2026-12-01",
+      "lat": 32.7770, "lng": -96.7965, "accuracy": 8,
+      "data": {
+        "InsulationTester": "Megger Demo", "TesterManufacturer": "Acme", "TesterModel": "MIT-1025", "TesterSerial": "SN-1234", "TesterCalDate": "2026-05-10",
+        "Rows": [
+          { "FeederTag": "F-01", "CableSize": "(3) 600 KCMIL", "FromEquipment": "MDP-DEMO-1", "ToEquipment": "UPS-DEMO-1",
+            "PgA": "5000", "PgB": "5100", "PgC": "4900", "PpAB": "5200", "PpBC": "5000", "PpCA": "5100",
+            "PnNA": "4800", "PnNB": "4900", "PnNC": "5000", "PnNG": "4700", "Units": "MΩ" }
+        ],
+        "Tester": { "Name": "Probador Demo", "Date": "2026-12-01" },
+        "Foreman": { "Name": "Capataz Demo", "Date": "2026-12-01" }
+      }
+    },
+    {
+      "kind": "Ptp", "status": "Submitted", "createdBy": "tecnico2",
+      "projectName": "Proyecto Demo", "projectNumber": "DEMO-001", "equipmentId": "MDP-DEMO-1", "formDate": "2026-12-02",
+      "lat": 32.7771, "lng": -96.7968, "accuracy": 5,
+      "data": {
+        "TesterInfo": "Acme / CT-100 / SN-777", "TesterCalDate": "2026-04-01", "FedFrom": "SWBD-DEMO-1", "EmerFedFrom": "GEN-DEMO-1",
+        "LockoutReview": "YES", "MatchesOneLine": "YES", "MatchesOneLineComments": "Coincide con el diagrama unifilar.",
+        "PhasePhaseAB": true, "PhasePhaseBC": true, "PhasePhaseCA": true,
+        "PhaseNeutralAN": true, "PhaseNeutralBN": true, "PhaseNeutralCN": true,
+        "PhaseGroundAG": true, "PhaseGroundBG": true, "PhaseGroundCG": true,
+        "Tester": { "Name": "Probador Demo", "Date": "2026-12-02" }
+      }
+    }
+  ]
+}

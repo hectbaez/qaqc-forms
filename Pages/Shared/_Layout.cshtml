@@ -1,0 +1,60 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f172a" />
+    <title>@ViewData["Title"] · QA/QC Forms</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+@{
+    var authed = User.Identity?.IsAuthenticated == true;
+    var path = Context.Request.Path.Value ?? "";
+    var initial = (User.Identity?.Name ?? "?").Trim().Substring(0, 1).ToUpperInvariant();
+    var isAdmin = User.HasClaim("admin", "1");
+}
+<body class="@(authed ? "has-sidebar" : "")">
+@if (authed)
+{
+<aside class="sidebar" id="sidebar">
+    <a class="brand" asp-page="/Index"><span class="logo">✔</span><span>QA/QC Forms</span></a>
+    <div class="nav-label">Menú</div>
+    <nav class="side-nav">
+        <a asp-page="/Index" class="@(path == "/" ? "active" : "")"><span class="ni">📋</span> Mis formularios</a>
+        @if (isAdmin)
+        {
+            <div class="nav-label">Administración</div>
+            <a asp-page="/Admin/Users" class="@(path.StartsWith("/Admin") ? "active" : "")"><span class="ni">👥</span> Usuarios y permisos</a>
+        }
+    </nav>
+    <div class="side-user">
+        <span class="avatar">@initial</span>
+        <div class="who"><div class="n">@User.Identity!.Name</div><div class="r">@(isAdmin ? "Administrador" : "Usuario")</div></div>
+        <form method="post" asp-page="/Account/Logout" class="m-0"><button class="btn-logout" title="Salir">⎋</button></form>
+    </div>
+</aside>
+<div class="sidebar-backdrop" id="backdrop"></div>
+<div class="content-area">
+    <header class="top-header">
+        <button class="burger" id="burger" aria-label="Menú">☰</button>
+        <div class="crumb">@ViewData["Title"]</div>
+    </header>
+    <main class="container-main">
+        @RenderBody()
+    </main>
+</div>
+}
+else
+{
+    <main>@RenderBody()</main>
+}
+<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  (function(){var b=document.getElementById('burger'),k=document.getElementById('backdrop');
+  if(!b)return;function t(){document.body.classList.toggle('side-open')}
+  b.addEventListener('click',t);k.addEventListener('click',t);})();
+</script>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

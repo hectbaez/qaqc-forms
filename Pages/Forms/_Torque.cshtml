@@ -1,0 +1,61 @@
+@using static QaqcForms.Pages.FormUi
+@model QaqcForms.Pages.Forms.EditModel
+@{
+    var t = Model.Torque;
+    void Row(TorqueRow r, string i)
+    {
+        <tr>
+          <td>@Sel($"Torque.Rows[{i}].ConductorSpec", r.ConductorSpec, ConductorSpecs)</td>
+          <td>@Sel($"Torque.Rows[{i}].TorqueSource", r.TorqueSource, TorqueSources)</td>
+          <td>@In($"Torque.Rows[{i}].WireSets", r.WireSets)</td>
+          <td>@In($"Torque.Rows[{i}].WireSize", r.WireSize)</td>
+          <td>@In($"Torque.Rows[{i}].ItemTorque", r.ItemTorque)</td>
+          <td>@In($"Torque.Rows[{i}].BoltSize", r.BoltSize)</td>
+          <td>@In($"Torque.Rows[{i}].SetScrewSize", r.SetScrewSize)</td>
+          <td>@Sel($"Torque.Rows[{i}].ConnectionType", r.ConnectionType, Connections)</td>
+          <td>@In($"Torque.Rows[{i}].Quantity", r.Quantity)</td>
+          <td>@In($"Torque.Rows[{i}].TorqueValue", r.TorqueValue)</td>
+          <td>@Sel($"Torque.Rows[{i}].TorquePainted", r.TorquePainted, YesNo)</td>
+          <td><button type="button" class="btn btn-sm btn-outline-danger btn-remove">✕</button></td>
+        </tr>
+    }
+}
+<div class="row g-2 mt-1">
+  <div class="col-md-3"><label class="form-label mb-0">Location</label>@In("Torque.Location", t.Location)</div>
+  <div class="col-md-3"><label class="form-label mb-0">Tool Manufacture</label>@In("Torque.ToolManufacturer", t.ToolManufacturer)</div>
+  <div class="col-md-2"><label class="form-label mb-0">Tool Model Number</label>@In("Torque.ToolModel", t.ToolModel)</div>
+  <div class="col-md-2"><label class="form-label mb-0">Tool Serial Number</label>@In("Torque.ToolSerial", t.ToolSerial)</div>
+  <div class="col-md-2"><label class="form-label mb-0">Tool Cal. Date</label>@In("Torque.ToolCalDate", t.ToolCalDate, "date")</div>
+</div>
+
+<div class="section-title">CONDUCTOR SPECIFICATIONS</div>
+<div class="table-responsive">
+<table class="table table-bordered table-sm sheet-table">
+  <thead>
+    <tr>
+      <th>Conductor Specifications</th><th>Torque Value Source</th><th>Wire Sets<div class="hint">Sets per physical install</div></th>
+      <th>Wire Size<div class="hint">Nº phases y calibre</div></th><th>Item Torque<div class="hint">Breaker según plano</div></th>
+      <th>Bolt Size<div class="hint">Solo tornillos hex</div></th><th>Set Screw Size<div class="hint">Slotted / Allen</div></th>
+      <th>Type of Connection</th><th>Quantity<div class="hint">Total tornillos</div></th>
+      <th>Torque Value<div class="hint">In/Lbs - Ft/Lbs</div></th><th>Torque Painted</th><th></th>
+    </tr>
+  </thead>
+  <tbody id="rows">
+    @for (int i = 0; i < t.Rows.Count; i++) { Row(t.Rows[i], i.ToString()); }
+  </tbody>
+</table>
+</div>
+<button type="button" class="btn btn-sm btn-outline-secondary" id="addRow">+ Agregar fila</button>
+<template id="rowTpl">@{ Row(new TorqueRow(), "0"); }</template>
+
+<div class="mt-3"><label class="form-label mb-0">Comments</label>
+  <textarea name="Torque.Comments" class="form-control" rows="3">@t.Comments</textarea></div>
+
+<div class="section-title">VERIFICATION SIGN OFF</div>
+<p class="small mb-1">Installer/Witness Sign Off: ¿Se instalaron y verificaron el valor de torque, la pintura de torque y el material según especificación/NEC?</p>
+<div class="row g-2">
+  <partial name="_SignOff" model='("Torque.Installer", "Installer Name", t.Installer)' />
+  <partial name="_SignOff" model='("Torque.Foreman", "Electrical Foreman Name", t.Foreman)' />
+  <partial name="_SignOff" model='("Torque.QaQcTech", "QA/QC Tech Name (QC Verification)", t.QaQcTech)' />
+  <partial name="_SignOff" model='("Torque.Superintendent", "Electrical Superintendent Name", t.Superintendent)' />
+</div>

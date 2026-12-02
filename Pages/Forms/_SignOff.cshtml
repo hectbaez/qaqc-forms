@@ -1,0 +1,8 @@
+@using static QaqcForms.Pages.FormUi
+@model (string Prefix, string Label, SignOff Value)
+<div class="col-md-6">
+  <div class="row g-1 mb-1">
+    <div class="col-8"><label class="form-label mb-0">@Model.Label</label>@In(Model.Prefix + ".Name", Model.Value.Name)</div>
+    <div class="col-4"><label class="form-label mb-0">Date</label>@In(Model.Prefix + ".Date", Model.Value.Date, "date")</div>
+  </div>
+</div>
