@@ -32,6 +32,9 @@ jobs:
           BASE="/${GITHUB_REPOSITORY#*/}/"
           sed -i "s|<base href=\"/\" />|<base href=\"${BASE}\" />|" release/wwwroot/index.html
           cp release/wwwroot/index.html release/wwwroot/404.html   # fallback SPA para enlaces directos
+          V="${GITHUB_SHA::7}"   # evita que el navegador use CSS/JS viejos en caché
+          sed -i -e "s|css/site.css|css/site.css?v=${V}|" -e "s|bootstrap.min.css|bootstrap.min.css?v=${V}|" -e "s|bootstrap.bundle.min.js|bootstrap.bundle.min.js?v=${V}|" -e "s|js/app.js|js/app.js?v=${V}|" release/wwwroot/index.html
+          cp release/wwwroot/index.html release/wwwroot/404.html
           touch release/wwwroot/.nojekyll
 
       - uses: actions/upload-pages-artifact@v3
