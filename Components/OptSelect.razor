@@ -1,0 +1,33 @@
+<select class="form-select form-select-sm" @onchange="Changed">
+    <option value=""></option>
+    @foreach (var (v, t) in Options)
+    {
+        <option value="@v" selected="@(v == Value)">@t</option>
+    }
+</select>
+
+@code {
+    [Parameter] public string? Value { get; set; }
+    [Parameter] public EventCallback<string?> ValueChanged { get; set; }
+    [Parameter, EditorRequired] public (string v, string t)[] Options { get; set; } = Array.Empty<(string, string)>();
+
+    Task Changed(ChangeEventArgs e)
+    {
+        var s = e.Value?.ToString();
+        return ValueChanged.InvokeAsync(string.IsNullOrEmpty(s) ? null : s);
+    }
+
+    public static readonly (string, string)[] ConductorSpecs =
+    {
+        ("1", "1 - Phase Conductor"), ("2", "2 - Ground Conductor"), ("3", "3 - Neutral Conductor"),
+        ("4", "4 - Ground Jumper"), ("5", "5 - Bldg Ground")
+    };
+    public static readonly (string, string)[] TorqueSources =
+    {
+        ("1", "1 - Equipment Label"), ("2", "2 - Breaker Label"), ("3", "3 - Equipment Submittal"),
+        ("4", "4 - O&Ms"), ("5", "5 - UL486A-B"), ("6", "6 - NETA 100.12")
+    };
+    public static readonly (string, string)[] Connections = { ("1", "1 - Compression Lug"), ("2", "2 - Mech Lug") };
+    public static readonly (string, string)[] YesNo = { ("Yes", "Yes"), ("No", "No") };
+    public static readonly (string, string)[] MeggerUnits = { ("MΩ", "MΩ"), ("GΩ", "GΩ"), ("kΩ", "kΩ") };
+}

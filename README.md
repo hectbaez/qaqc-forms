@@ -1,6 +1,7 @@
 # QA/QC Forms
 
-App web en C# (ASP.NET Core Razor Pages, .NET 11) para llenar digitalmente los formularios de campo:
+App en C# (**Blazor WebAssembly**, .NET 11) para llenar digitalmente los formularios de campo.
+Corre 100 % en el navegador, por eso se puede publicar en **GitHub Pages**.
 
 | Formulario | Documento |
 |---|---|
@@ -8,23 +9,15 @@ App web en C# (ASP.NET Core Razor Pages, .NET 11) para llenar digitalmente los f
 | Insulation Resistance (Megger) | Form-QAQC-03 Rev. 1.0 |
 | Continuity / Point to Point | Form-QAQC-02 Rev. 1.0 |
 
-## Ejecutar
-```
-dotnet run --urls http://localhost:5005
-```
+## Sitio publicado
+https://hectbaez.github.io/qaqc-forms/
 
-## "Base de datos" en archivos JSON (solo para pruebas)
-No hay base de datos real. Todo se guarda en archivos JSON dentro de `Data/db/`:
-
-- `users.json` – usuarios, roles y formularios que puede llenar cada uno.
-- `submissions.json` – formularios llenados (cabecera, coordenadas y el contenido en el objeto `data`).
-
-Puedes editarlos a mano con la app detenida. Cada cambio hecho en la app (crear usuario, guardar o enviar un
-formulario) reescribe estos archivos. Para volver a los datos originales: `git checkout Data/db`.
-La carpeta se cambia con `JsonDb:Path` en `appsettings*.json`.
-
-En `users.json` puedes poner `"password": "texto"` (texto plano, **solo pruebas**); se convierte a hash al cargar.
-Los usuarios creados desde la app guardan solo `passwordHash`.
+## Modo pruebas (datos en JSON)
+- Los datos iniciales están en `wwwroot/data/users.json` y `wwwroot/data/submissions.json` (ficticios).
+- Lo que se haga en la app (crear usuarios, guardar o enviar formularios) se guarda en el **localStorage del navegador**:
+  no se comparte entre dispositivos ni usuarios y no cambia los JSON del repositorio.
+- Menú **Datos de prueba** (admin): restablecer a los JSON originales o **exportar** el estado actual a JSON.
+- Las contraseñas están en texto plano en `users.json`. **Solo pruebas**, sin seguridad real.
 
 | Usuario | Contraseña | Rol / formularios |
 |---|---|---|
@@ -33,9 +26,14 @@ Los usuarios creados desde la app guardan solo `passwordHash`.
 | tecnico2 | Demo-1234! | Megger, Point to Point |
 | inactivo | Demo-1234! | Desactivado (no puede ingresar) |
 
-> Los datos son ficticios. Este almacenamiento no es seguro ni apto para producción
-> (un solo proceso, sin transacciones, contraseñas de ejemplo públicas).
-
 ## Coordenadas
-El navegador captura GPS al abrir el formulario y al guardar/enviar. **Enviar** exige coordenadas.
-La geolocalización solo funciona en HTTPS o `localhost`.
+Se capturan con la geolocalización del navegador al abrir el formulario y al guardar/enviar.
+**Enviar** exige coordenadas. Requiere HTTPS (github.io lo es) o `localhost`.
+
+## Desarrollo local
+```
+dotnet run --urls http://localhost:5005
+```
+
+## Versión anterior
+La versión con servidor ASP.NET Core Razor Pages + archivos JSON está en el tag `server-razor-pages`.

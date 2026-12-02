@@ -1,0 +1,11 @@
+<div class="col-md-6">
+  <div class="row g-1 mb-1">
+    <div class="col-8"><label class="form-label mb-0">@Label</label><input class="form-control form-control-sm" @bind="Value.Name" /></div>
+    <div class="col-4"><label class="form-label mb-0">Date</label><DateInput @bind-Value="Value.Date" /></div>
+  </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+    [Parameter, EditorRequired] public SignOff Value { get; set; } = new();
+}

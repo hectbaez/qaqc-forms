@@ -30,10 +30,8 @@ public class AppUser
     public int Id { get; set; }
     public string Username { get; set; } = "";
     public string FullName { get; set; } = "";
-    /// <summary>Hash PBKDF2. Si está vacío y hay <see cref="Password"/>, se calcula al cargar.</summary>
-    public string PasswordHash { get; set; } = "";
-    /// <summary>Solo para pruebas: contraseña en texto plano escrita a mano en users.json.</summary>
-    public string? Password { get; set; }
+    /// <summary>SOLO PRUEBAS: contraseña en texto plano (sitio estático, sin servidor).</summary>
+    public string Password { get; set; } = "";
     public bool IsAdmin { get; set; }
     public bool IsActive { get; set; } = true;
     /// <summary>Formularios que puede llenar (el admin puede todos).</summary>

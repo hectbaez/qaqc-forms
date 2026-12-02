@@ -1,0 +1,70 @@
+@page "/admin/users/new"
+@page "/admin/users/{Id:int}"
+@inject Session S
+@inject DataStore Db
+@inject NavigationManager Nav
+
+<PageTitle>Usuario · QA/QC Forms</PageTitle>
+@if (S.IsAdmin && user != null)
+{
+    <div class="page-head"><h4>@(Id == null ? "Nuevo usuario" : "Editar usuario")</h4></div>
+    <div class="card-x" style="max-width:560px">
+      @if (error != null) { <div class="alert alert-danger">@error</div> }
+      <div class="mb-3"><label class="form-label">Usuario</label>
+        <input class="form-control" @bind="user.Username" maxlength="60" /></div>
+      <div class="mb-3"><label class="form-label">Nombre completo</label>
+        <input class="form-control" @bind="user.FullName" maxlength="120" /></div>
+      <div class="mb-3"><label class="form-label">Contraseña (solo pruebas, se guarda en texto plano)</label>
+        <input class="form-control" @bind="user.Password" /></div>
+      <div class="form-check mb-2"><input type="checkbox" class="form-check-input" id="adm" @bind="user.IsAdmin" />
+        <label class="form-check-label" for="adm">Administrador (gestiona usuarios, ve y llena todos los formularios)</label></div>
+      <div class="form-check mb-3"><input type="checkbox" class="form-check-input" id="act" @bind="user.IsActive" />
+        <label class="form-check-label" for="act">Activo</label></div>
+      <div class="mb-3"><label class="form-label">Formularios que puede llenar</label>
+      @foreach (var f in FormKinds.All)
+      {
+        var kind = f.Kind;
+        <div class="form-check"><input type="checkbox" class="form-check-input" id="k@((int)kind)"
+              checked="@user.Forms.Contains(kind)" @onchange="e => Toggle(kind, (bool)e.Value!)" />
+          <label class="form-check-label" for="k@((int)kind)">@f.Name <small class="text-muted">(@f.DocRef)</small></label></div>
+      }
+      </div>
+      <button class="btn btn-primary" @onclick="Save">Guardar</button>
+      <a class="btn btn-link" href="admin/users">Cancelar</a>
+    </div>
+}
+else if (!S.IsAdmin && S.User != null) { <div class="alert alert-warning mt-3">No tienes permiso para ver esta página.</div> }
+
+@code {
+    [Parameter] public int? Id { get; set; }
+    AppUser? user;
+    string? error;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        await S.InitAsync();
+        if (!S.IsAdmin) return;
+        user = Id == null ? new AppUser() : Db.GetUser(Id.Value);
+        if (user == null) Nav.NavigateTo("admin/users");
+    }
+
+    void Toggle(FormKind k, bool on)
+    {
+        if (on && !user!.Forms.Contains(k)) user.Forms.Add(k);
+        if (!on) user!.Forms.Remove(k);
+    }
+
+    async Task Save()
+    {
+        var u = user!;
+        u.Username = (u.Username ?? "").Trim(); u.FullName = (u.FullName ?? "").Trim();
+        if (u.Username.Length == 0 || u.FullName.Length == 0) { error = "Usuario y nombre son obligatorios."; return; }
+        if (string.IsNullOrEmpty(u.Password)) { error = "La contraseña es obligatoria."; return; }
+        var same = Db.GetUserByName(u.Username);
+        if (same != null && same.Id != u.Id) { error = "Ese nombre de usuario ya existe."; return; }
+        if (u.Id == S.User!.Id && (!u.IsAdmin || !u.IsActive))
+        { error = "No puedes quitarte el rol de administrador ni desactivarte a ti mismo."; return; }
+        await Db.SaveUserAsync(u);
+        Nav.NavigateTo("admin/users");
+    }
+}

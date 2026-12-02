@@ -1,0 +1,58 @@
+<div class="row g-3 mt-1">
+  <div class="col-md-4"><label class="form-label">Tester Manufacture / Model / Serial</label><input class="form-control form-control-sm" @bind="Data.TesterInfo" /></div>
+  <div class="col-md-2"><label class="form-label">Tester Cal. Date</label><DateInput @bind-Value="Data.TesterCalDate" /></div>
+  <div class="col-md-3"><label class="form-label">Fed From</label><input class="form-control form-control-sm" @bind="Data.FedFrom" /></div>
+  <div class="col-md-3"><label class="form-label">Emer. Fed From</label><input class="form-control form-control-sm" @bind="Data.EmerFedFrom" /></div>
+</div>
+
+<div class="section-title">PRELIMINARY STEPS — marcar YES, NO o N/A</div>
+<div class="table-responsive">
+<table class="table table-bordered table-sm align-middle">
+  <thead><tr><th>Checklist</th><th style="width:230px">Respuesta</th><th>Comments</th></tr></thead>
+  <tbody>
+    <tr><td>REVIEW Lockout Tagout from all Sources. Apply Lock to all Connected Sources.</td>
+        <td><YesNoNa @bind-Value="Data.LockoutReview" /></td><td><input class="form-control form-control-sm" @bind="Data.LockoutComments" /></td></tr>
+    <tr><td>Does Point to Point Source and Destination Match One line Diagram?</td>
+        <td><YesNoNa @bind-Value="Data.MatchesOneLine" /></td><td><input class="form-control form-control-sm" @bind="Data.MatchesOneLineComments" /></td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="section-title">POINT TO POINT VERIFICATION — marcar cuando la continuidad esté confirmada</div>
+<div class="table-responsive">
+<table class="table table-bordered table-sm align-middle">
+  <thead><tr><th>Checklist</th><th>Continuidad confirmada</th><th>Comments</th></tr></thead>
+  <tbody>
+    <tr><td>Phase to Phase</td>
+        <td><div class="d-flex gap-3">
+          <label><input type="checkbox" class="form-check-input" @bind="Data.PhasePhaseAB" /> A-B</label>
+          <label><input type="checkbox" class="form-check-input" @bind="Data.PhasePhaseBC" /> B-C</label>
+          <label><input type="checkbox" class="form-check-input" @bind="Data.PhasePhaseCA" /> C-A</label></div></td>
+        <td><input class="form-control form-control-sm" @bind="Data.PhasePhaseComments" /></td></tr>
+    <tr><td>Phase to Neutral</td>
+        <td><div class="d-flex gap-3">
+          <label><input type="checkbox" class="form-check-input" @bind="Data.PhaseNeutralAN" /> A-N</label>
+          <label><input type="checkbox" class="form-check-input" @bind="Data.PhaseNeutralBN" /> B-N</label>
+          <label><input type="checkbox" class="form-check-input" @bind="Data.PhaseNeutralCN" /> C-N</label></div></td>
+        <td><input class="form-control form-control-sm" @bind="Data.PhaseNeutralComments" /></td></tr>
+    <tr><td>Phase to Ground</td>
+        <td><div class="d-flex gap-3">
+          <label><input type="checkbox" class="form-check-input" @bind="Data.PhaseGroundAG" /> A-G</label>
+          <label><input type="checkbox" class="form-check-input" @bind="Data.PhaseGroundBG" /> B-G</label>
+          <label><input type="checkbox" class="form-check-input" @bind="Data.PhaseGroundCG" /> C-G</label></div></td>
+        <td><input class="form-control form-control-sm" @bind="Data.PhaseGroundComments" /></td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="section-title">POINT TO POINT VERIFIED — SIGN OFF</div>
+<div class="row g-2">
+  <SignOffEditor Label="Electrical Tester" Value="Data.Tester" />
+  <SignOffEditor Label="Electrical Foreman" Value="Data.Foreman" />
+  <SignOffEditor Label="QA/QC Manager" Value="Data.QaQcManager" />
+  <SignOffEditor Label="Electrical Superintendent" Value="Data.Superintendent" />
+</div>
+
+@code {
+    [Parameter, EditorRequired] public PtpData Data { get; set; } = new();
+}

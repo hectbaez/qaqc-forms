@@ -1,0 +1,60 @@
+<div class="row g-3 mt-1">
+  <div class="col-md-3"><label class="form-label">Insulation Tester</label><input class="form-control form-control-sm" @bind="Data.InsulationTester" /></div>
+  <div class="col-md-3"><label class="form-label">Tester Manufacture</label><input class="form-control form-control-sm" @bind="Data.TesterManufacturer" /></div>
+  <div class="col-md-2"><label class="form-label">Tester Model</label><input class="form-control form-control-sm" @bind="Data.TesterModel" /></div>
+  <div class="col-md-2"><label class="form-label">Tester Serial</label><input class="form-control form-control-sm" @bind="Data.TesterSerial" /></div>
+  <div class="col-md-2"><label class="form-label">Tester Cal. Date</label><DateInput @bind-Value="Data.TesterCalDate" /></div>
+</div>
+
+<div class="section-title">INSULATION RESISTANCE TEST</div>
+<div class="table-responsive">
+<table class="table table-bordered table-sm sheet-table">
+  <thead>
+    <tr>
+      <th rowspan="2">Feeder Tag</th><th rowspan="2">Cable Size</th>
+      <th rowspan="2">Original (From) Equipment</th><th rowspan="2">Termination (To) Equipment</th>
+      <th colspan="3">Phase to Ground</th><th colspan="3">Phase to Phase</th><th colspan="4">Phase to Neutral</th>
+      <th rowspan="2">Units Test</th><th rowspan="2"></th>
+    </tr>
+    <tr><th>A</th><th>B</th><th>C</th><th>A-B</th><th>B-C</th><th>C-A</th><th>N-A</th><th>N-B</th><th>N-C</th><th>N-G</th></tr>
+  </thead>
+  <tbody>
+    @foreach (var r in Data.Rows)
+    {
+      var row = r;
+      <tr>
+        <td><input class="form-control form-control-sm" @bind="row.FeederTag" /></td>
+        <td><input class="form-control form-control-sm" @bind="row.CableSize" /></td>
+        <td><input class="form-control form-control-sm" @bind="row.FromEquipment" /></td>
+        <td><input class="form-control form-control-sm" @bind="row.ToEquipment" /></td>
+        <td><input class="form-control form-control-sm" @bind="row.PgA" /></td>
+        <td><input class="form-control form-control-sm" @bind="row.PgB" /></td>
+        <td><input class="form-control form-control-sm" @bind="row.PgC" /></td>
+        <td><input class="form-control form-control-sm" @bind="row.PpAB" /></td>
+        <td><input class="form-control form-control-sm" @bind="row.PpBC" /></td>
+        <td><input class="form-control form-control-sm" @bind="row.PpCA" /></td>
+        <td><input class="form-control form-control-sm" @bind="row.PnNA" /></td>
+        <td><input class="form-control form-control-sm" @bind="row.PnNB" /></td>
+        <td><input class="form-control form-control-sm" @bind="row.PnNC" /></td>
+        <td><input class="form-control form-control-sm" @bind="row.PnNG" /></td>
+        <td><OptSelect @bind-Value="row.Units" Options="OptSelect.MeggerUnits" /></td>
+        <td><button type="button" class="btn btn-sm btn-outline-danger btn-remove" @onclick="() => Data.Rows.Remove(row)">✕</button></td>
+      </tr>
+    }
+  </tbody>
+</table>
+</div>
+<button type="button" class="btn btn-sm btn-outline-secondary" id="addRow" @onclick="() => Data.Rows.Add(new MeggerRow())">+ Agregar fila</button>
+
+<p class="small text-danger mt-3 mb-1">NOTA: verifique todos los puntos de prueba antes de operar el megóhmetro. NO pruebe en circuitos energizados ni en dispositivos electrónicos de potencia. No probar los cables puede causar daños al equipo, descargas, quemaduras o la muerte.</p>
+<div class="section-title">VERIFICATION SIGN OFF</div>
+<div class="row g-2">
+  <SignOffEditor Label="Electrical Tester" Value="Data.Tester" />
+  <SignOffEditor Label="Electrical Foreman" Value="Data.Foreman" />
+  <SignOffEditor Label="QA/QC Manager" Value="Data.QaQcManager" />
+  <SignOffEditor Label="Electrical Superintendent" Value="Data.Superintendent" />
+</div>
+
+@code {
+    [Parameter, EditorRequired] public MeggerData Data { get; set; } = new();
+}

@@ -1,0 +1,59 @@
+<div class="row g-3 mt-1">
+  <div class="col-md-3"><label class="form-label">Location</label><input class="form-control form-control-sm" @bind="Data.Location" /></div>
+  <div class="col-md-3"><label class="form-label">Tool Manufacture</label><input class="form-control form-control-sm" @bind="Data.ToolManufacturer" /></div>
+  <div class="col-md-2"><label class="form-label">Tool Model Number</label><input class="form-control form-control-sm" @bind="Data.ToolModel" /></div>
+  <div class="col-md-2"><label class="form-label">Tool Serial Number</label><input class="form-control form-control-sm" @bind="Data.ToolSerial" /></div>
+  <div class="col-md-2"><label class="form-label">Tool Cal. Date</label><DateInput @bind-Value="Data.ToolCalDate" /></div>
+</div>
+
+<div class="section-title">CONDUCTOR SPECIFICATIONS</div>
+<div class="table-responsive">
+<table class="table table-bordered table-sm sheet-table">
+  <thead>
+    <tr>
+      <th>Conductor Specifications</th><th>Torque Value Source</th><th>Wire Sets<div class="hint">Sets per physical install</div></th>
+      <th>Wire Size<div class="hint">Nº phases y calibre</div></th><th>Item Torque<div class="hint">Breaker según plano</div></th>
+      <th>Bolt Size<div class="hint">Solo tornillos hex</div></th><th>Set Screw Size<div class="hint">Slotted / Allen</div></th>
+      <th>Type of Connection</th><th>Quantity<div class="hint">Total tornillos</div></th>
+      <th>Torque Value<div class="hint">In/Lbs - Ft/Lbs</div></th><th>Torque Painted</th><th></th>
+    </tr>
+  </thead>
+  <tbody>
+    @foreach (var r in Data.Rows)
+    {
+      var row = r;
+      <tr>
+        <td><OptSelect @bind-Value="row.ConductorSpec" Options="OptSelect.ConductorSpecs" /></td>
+        <td><OptSelect @bind-Value="row.TorqueSource" Options="OptSelect.TorqueSources" /></td>
+        <td><input class="form-control form-control-sm" @bind="row.WireSets" /></td>
+        <td><input class="form-control form-control-sm" @bind="row.WireSize" /></td>
+        <td><input class="form-control form-control-sm" @bind="row.ItemTorque" /></td>
+        <td><input class="form-control form-control-sm" @bind="row.BoltSize" /></td>
+        <td><input class="form-control form-control-sm" @bind="row.SetScrewSize" /></td>
+        <td><OptSelect @bind-Value="row.ConnectionType" Options="OptSelect.Connections" /></td>
+        <td><input class="form-control form-control-sm" @bind="row.Quantity" /></td>
+        <td><input class="form-control form-control-sm" @bind="row.TorqueValue" /></td>
+        <td><OptSelect @bind-Value="row.TorquePainted" Options="OptSelect.YesNo" /></td>
+        <td><button type="button" class="btn btn-sm btn-outline-danger btn-remove" @onclick="() => Data.Rows.Remove(row)">✕</button></td>
+      </tr>
+    }
+  </tbody>
+</table>
+</div>
+<button type="button" class="btn btn-sm btn-outline-secondary" id="addRow" @onclick="() => Data.Rows.Add(new TorqueRow())">+ Agregar fila</button>
+
+<div class="mt-3"><label class="form-label">Comments</label>
+  <textarea class="form-control" rows="3" @bind="Data.Comments"></textarea></div>
+
+<div class="section-title">VERIFICATION SIGN OFF</div>
+<p class="small mb-1">Installer/Witness Sign Off: ¿Se instalaron y verificaron el valor de torque, la pintura de torque y el material según especificación/NEC?</p>
+<div class="row g-2">
+  <SignOffEditor Label="Installer Name" Value="Data.Installer" />
+  <SignOffEditor Label="Electrical Foreman Name" Value="Data.Foreman" />
+  <SignOffEditor Label="QA/QC Tech Name (QC Verification)" Value="Data.QaQcTech" />
+  <SignOffEditor Label="Electrical Superintendent Name" Value="Data.Superintendent" />
+</div>
+
+@code {
+    [Parameter, EditorRequired] public TorqueData Data { get; set; } = new();
+}

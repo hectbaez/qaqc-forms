@@ -1,0 +1,13 @@
+<div class="d-flex gap-3">
+    @foreach (var (v, t) in opts)
+    {
+        <label><input type="radio" class="form-check-input" name="@name" checked="@(Value == v)" @onchange="() => ValueChanged.InvokeAsync(v)" /> @t</label>
+    }
+</div>
+
+@code {
+    [Parameter] public string? Value { get; set; }
+    [Parameter] public EventCallback<string?> ValueChanged { get; set; }
+    readonly string name = "yn" + Guid.NewGuid().ToString("N");
+    static readonly (string, string)[] opts = { ("YES", "SÍ / YES"), ("NO", "NO"), ("NA", "N/A") };
+}

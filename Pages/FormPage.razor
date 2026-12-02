@@ -1,0 +1,176 @@
+@page "/form/new/{Kind:int}"
+@page "/form/{Id:int}"
+@implements IAsyncDisposable
+@inject Session S
+@inject DataStore Db
+@inject IJSRuntime JS
+@inject NavigationManager Nav
+
+<PageTitle>Formulario · QA/QC Forms</PageTitle>
+@if (denied)
+{
+    <div class="alert alert-warning mt-3">No tienes permiso para este formulario. <a href="">Volver al inicio</a></div>
+}
+else if (sub != null)
+{
+    var info = FormKinds.Get(sub.Kind);
+    <div class="page-head">
+      <div>
+        <h4>@info.Name</h4>
+        <div class="sub">Documento: @info.DocRef@(sub.Id != 0 ? " · Llenado por " + sub.CreatedByName : "")</div>
+      </div>
+      <div>
+        @if (ReadOnly) { <span class="pill pill-ok">Enviado</span> } else { <span class="pill pill-draft">Borrador</span> }
+      </div>
+    </div>
+
+    @if (error != null) { <div class="alert alert-danger">@error</div> }
+    @if (saved) { <div class="alert alert-success py-2">Borrador guardado.</div> }
+
+    <fieldset class="card-x" disabled="@ReadOnly">
+      <div class="row g-3">
+        <div class="col-md-3"><label class="form-label">Project Name</label><input class="form-control form-control-sm" @bind="projectName" /></div>
+        <div class="col-md-3"><label class="form-label">Project #</label><input class="form-control form-control-sm" @bind="projectNumber" /></div>
+        <div class="col-md-3"><label class="form-label">@(sub.Kind == FormKind.Ptp ? "Equip. Name" : "Equipment ID")</label><input class="form-control form-control-sm" @bind="equipmentId" /></div>
+        <div class="col-md-3"><label class="form-label">Date</label><DateInput @bind-Value="formDate" /></div>
+      </div>
+
+      @switch (sub.Kind)
+      {
+          case FormKind.Torque: <TorqueForm Data="torque" /> break;
+          case FormKind.Megger: <MeggerForm Data="megger" /> break;
+          case FormKind.Ptp:    <PtpForm Data="ptp" /> break;
+      }
+    </fieldset>
+
+    <div class="action-bar"><div class="inner">
+      <a class="btn btn-outline-secondary" href="">← Volver</a>
+      <span class="flex-grow-1"></span>
+      @if (!ReadOnly)
+      {
+        <button class="btn btn-outline-primary" @onclick="() => Save(false)">Guardar borrador</button>
+        <button class="btn btn-success" @onclick="() => Save(true)">Enviar formulario</button>
+      }
+      @if (ReadOnly && S.IsAdmin)
+      {
+        <button class="btn btn-outline-warning" @onclick="Reopen">Reabrir para edición (admin)</button>
+      }
+    </div></div>
+}
+
+@code {
+    [Parameter] public int? Id { get; set; }
+    [Parameter] public int? Kind { get; set; }
+
+    FormSubmission? sub;
+    bool denied, saved;
+    string? error;
+    string? projectName, projectNumber, equipmentId, formDate;
+    TorqueData torque = new();
+    MeggerData megger = new();
+    PtpData ptp = new();
+
+    bool ReadOnly => sub?.Status == SubmissionStatus.Submitted;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        await S.InitAsync();
+        if (S.User == null) return;
+        denied = false; error = null; saved = false;
+
+        if (Id == null)
+        {
+            if (Kind == null || !Enum.IsDefined(typeof(FormKind), Kind.Value) || !S.AllowedKinds().Contains((FormKind)Kind.Value))
+            { denied = true; return; }
+            sub = new FormSubmission { Kind = (FormKind)Kind.Value, CreatedById = S.User.Id, CreatedByName = S.User.FullName };
+            formDate = DateTime.Today.ToString("yyyy-MM-dd");
+            for (int i = 0; i < 6; i++) { torque.Rows.Add(new TorqueRow()); megger.Rows.Add(new MeggerRow()); }
+        }
+        else
+        {
+            var s = Db.GetSubmission(Id.Value);
+            if (s == null || (!S.IsAdmin && s.CreatedById != S.User.Id)) { denied = true; return; }
+            sub = s;
+            projectName = s.ProjectName; projectNumber = s.ProjectNumber; equipmentId = s.EquipmentId;
+            formDate = s.FormDate?.ToString("yyyy-MM-dd");
+            switch (s.Kind)
+            {
+                case FormKind.Torque: torque = s.ReadData<TorqueData>(); if (torque.Rows.Count == 0) for (int i = 0; i < 6; i++) torque.Rows.Add(new TorqueRow()); break;
+                case FormKind.Megger: megger = s.ReadData<MeggerData>(); if (megger.Rows.Count == 0) for (int i = 0; i < 6; i++) megger.Rows.Add(new MeggerRow()); break;
+                case FormKind.Ptp: ptp = s.ReadData<PtpData>(); break;
+            }
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (sub != null && !ReadOnly) await JS.InvokeVoidAsync("qaqcGeo.start");
+    }
+
+    record GeoPos(double Lat, double Lng, double Acc);
+
+    async Task Save(bool submit)
+    {
+        error = null; saved = false;
+        var s = sub!;
+
+        // Coordenadas (se capturan en segundo plano desde que se abre el formulario)
+        var g = await JS.InvokeAsync<GeoPos?>("qaqcGeo.last");
+        if (g != null && g.Lat is >= -90 and <= 90 && g.Lng is >= -180 and <= 180)
+        {
+            if (s.StartLat == null) { s.StartLat = g.Lat; s.StartLng = g.Lng; s.StartAccuracyM = g.Acc; s.StartCapturedUtc = DateTime.UtcNow; }
+            s.EndLat = g.Lat; s.EndLng = g.Lng; s.EndAccuracyM = g.Acc; s.EndCapturedUtc = DateTime.UtcNow;
+        }
+        if (submit && s.EndLat == null)
+        {
+            var why = await JS.InvokeAsync<string?>("qaqcGeo.error");
+            error = "No se pudieron capturar las coordenadas. " + (why ?? "Activa la ubicación del dispositivo, espera unos segundos y vuelve a intentar.");
+            return;
+        }
+        if (submit && string.IsNullOrWhiteSpace(equipmentId))
+        {
+            error = "El equipo (Equipment ID / Equip. Name) es obligatorio para enviar.";
+            return;
+        }
+
+        s.ProjectName = projectName?.Trim() ?? ""; s.ProjectNumber = projectNumber?.Trim() ?? "";
+        s.EquipmentId = equipmentId?.Trim() ?? "";
+        s.FormDate = DateOnly.TryParse(formDate, out var d) ? d : null;
+
+        switch (s.Kind)
+        {
+            case FormKind.Torque: torque.Rows = torque.Rows.Where(r => !IsEmpty(r)).ToList(); s.WriteData(torque); break;
+            case FormKind.Megger: megger.Rows = megger.Rows.Where(r => !IsEmpty(r)).ToList(); s.WriteData(megger); break;
+            case FormKind.Ptp: s.WriteData(ptp); break;
+        }
+
+        var isNew = s.Id == 0;
+        if (isNew) s.CreatedUtc = DateTime.UtcNow;
+        s.UpdatedUtc = DateTime.UtcNow;
+        if (submit) { s.Status = SubmissionStatus.Submitted; s.SubmittedUtc = DateTime.UtcNow; }
+        await Db.SaveSubmissionAsync(s);
+
+        if (submit) { Nav.NavigateTo(""); return; }
+        if (isNew) { Nav.NavigateTo("form/" + s.Id); return; }
+        // Si no era nuevo, se recarga el mismo registro para mostrar filas depuradas
+        sub = Db.GetSubmission(s.Id);
+        if (sub!.Kind == FormKind.Torque && torque.Rows.Count == 0) torque.Rows.Add(new TorqueRow());
+        if (sub.Kind == FormKind.Megger && megger.Rows.Count == 0) megger.Rows.Add(new MeggerRow());
+        saved = true;
+    }
+
+    async Task Reopen()
+    {
+        var s = sub!;
+        s.Status = SubmissionStatus.Draft; s.SubmittedUtc = null; s.UpdatedUtc = DateTime.UtcNow;
+        await Db.SaveSubmissionAsync(s);
+    }
+
+    static bool IsEmpty(object row) =>
+        row.GetType().GetProperties().All(p => string.IsNullOrWhiteSpace(p.GetValue(row) as string));
+
+    public async ValueTask DisposeAsync()
+    {
+        try { await JS.InvokeVoidAsync("qaqcGeo.stop"); } catch { /* la página ya se cerró */ }
+    }
+}

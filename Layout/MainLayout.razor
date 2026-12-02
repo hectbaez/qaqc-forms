@@ -1,0 +1,58 @@
+@inherits LayoutComponentBase
+@inject Session S
+@inject NavigationManager Nav
+
+@if (S.User is null)
+{
+    <div class="boot"><div class="logo">✔</div><p>Cargando…</p></div>
+}
+else
+{
+    <div class="app-shell @(open ? "side-open" : "")">
+        <aside class="sidebar">
+            <a class="brand" href="" @onclick="Close"><span class="logo">✔</span><span>QA/QC Forms</span></a>
+            <div class="nav-label">Menú</div>
+            <nav class="side-nav" @onclick="Close">
+                <NavLink href="" Match="NavLinkMatch.All"><span class="ni">📋</span> Mis formularios</NavLink>
+                @if (S.IsAdmin)
+                {
+                    <div class="nav-label">Administración</div>
+                    <NavLink href="admin/users"><span class="ni">👥</span> Usuarios y permisos</NavLink>
+                    <NavLink href="admin/data"><span class="ni">🗄️</span> Datos de prueba</NavLink>
+                }
+            </nav>
+            <div class="side-user">
+                <span class="avatar">@S.User.FullName.Trim()[..1].ToUpperInvariant()</span>
+                <div class="who"><div class="n">@S.User.FullName</div><div class="r">@(S.IsAdmin ? "Administrador" : "Usuario")</div></div>
+                <button class="btn-logout" title="Salir" @onclick="Logout">⎋</button>
+            </div>
+        </aside>
+        <div class="sidebar-backdrop" @onclick="Close"></div>
+        <div class="content-area">
+            <header class="top-header">
+                <button class="burger" aria-label="Menú" @onclick="() => open = !open">☰</button>
+                <div class="crumb">QA/QC Forms</div>
+                <span class="test-badge ms-auto">MODO PRUEBAS · datos en este navegador</span>
+            </header>
+            <main class="container-main">@Body</main>
+        </div>
+    </div>
+}
+
+@code {
+    bool open;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await S.InitAsync();
+        if (S.User is null) Nav.NavigateTo("login");
+    }
+
+    void Close() => open = false;
+
+    async Task Logout()
+    {
+        await S.LogoutAsync();
+        Nav.NavigateTo("login");
+    }
+}
