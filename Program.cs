@@ -11,5 +11,6 @@ builder.Services.AddSingleton(sp => new HttpClient { BaseAddress = new Uri(build
 builder.Services.AddSingleton<DataStore>();
 builder.Services.AddSingleton<Session>();
 builder.Services.AddSingleton<Loc>();
+builder.Services.AddSingleton<ExcelExporter>();
 
 await builder.Build().RunAsync();

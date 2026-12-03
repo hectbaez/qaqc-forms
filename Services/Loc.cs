@@ -149,6 +149,8 @@ public class Loc
         ["geo.unavailable"] = ("Location unavailable.", "Ubicación no disponible."),
         ["geo.unsupported"] = ("This browser does not support geolocation.", "Este navegador no soporta geolocalización."),
         ["addrow"] = ("+ Add row", "+ Agregar fila"),
+        ["export.excel"] = ("Export Excel", "Exportar Excel"),
+        ["export.error"] = ("Could not generate the Excel file: {0}", "No se pudo generar el Excel: {0}"),
 
         // Torque
         ["t.hint.wiresets"] = ("Sets per physical install", "Sets por instalación física"),

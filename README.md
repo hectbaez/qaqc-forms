@@ -30,6 +30,14 @@ https://hectbaez.github.io/qaqc-forms/
 English y Español. El selector `EN | ES` está en el menú lateral (y en la pantalla de login). Por defecto usa el idioma del navegador y se recuerda la elección.
 To add or change texts, edit `Services/Loc.cs`.
 
+## Exportar a Excel / Export to Excel
+Botón **Export Excel** en cada formulario y en la lista. Genera un `.xlsx` usando las plantillas originales
+(`wwwroot/templates/torque.xlsx`, `megger.xlsx`, `ptp.xlsx`): solo se rellenan los valores, así que bordes, anchos, logo
+e impresión quedan idénticos. Las plantillas se limpiaron de datos del proyecto, autores y rutas internas.
+
+Límites de la plantilla: Torque 17 filas por hoja (2 hojas = 34 filas; si cabe en una se quita la hoja vacía); Megger 15 filas.
+Si hay más filas, se exportan las primeras y se muestra un aviso.
+
 ## Coordenadas
 Se capturan con la geolocalización del navegador al abrir el formulario y al guardar/enviar.
 **Enviar** exige coordenadas. Requiere HTTPS (github.io lo es) o `localhost`.

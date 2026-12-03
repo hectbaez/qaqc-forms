@@ -22,3 +22,11 @@ window.qaqcDownload = function (name, text) {
   a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
   a.download = name; document.body.appendChild(a); a.click(); a.remove();
 };
+
+// Descarga de archivos binarios (Excel exportado).
+window.qaqcDownloadBytes = function (name, bytes, mime) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([bytes], { type: mime }));
+  a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+};

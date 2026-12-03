@@ -1,6 +1,7 @@
 @page "/"
 @inject Session S
 @inject DataStore Db
+@inject ExcelExporter Xlsx
 @using System.Globalization
 
 <PageTitle>@L["home.title"] · QA/QC Forms</PageTitle>
@@ -25,6 +26,7 @@
     }
     </div>
 
+    @if (exportError != null) { <div class="alert alert-warning py-2">@exportError</div> }
     <h5 class="mb-2">@L[S.IsAdmin ? "home.all" : "home.mine"]</h5>
     <div class="table-wrap table-responsive">
     <table class="table table-hover align-middle">
@@ -47,7 +49,7 @@
             else { <span class="text-muted">—</span> }
           </td>
           <td>@s.CreatedByName</td>
-          <td class="text-end"><a class="btn btn-sm btn-outline-primary" href="form/@s.Id">@L[s.Status == SubmissionStatus.Submitted ? "view" : "continue"]</a></td>
+          <td class="text-end"><button class="btn btn-sm btn-outline-success me-1" title="@L["export.excel"]" @onclick="() => ExportRow(s)">📥</button><a class="btn btn-sm btn-outline-primary" href="form/@s.Id">@L[s.Status == SubmissionStatus.Submitted ? "view" : "continue"]</a></td>
         </tr>
       }
       @if (!items.Any()) { <tr><td colspan="8" class="text-center text-muted py-4">@L["home.empty"]</td></tr> }
@@ -68,6 +70,15 @@
         IEnumerable<FormSubmission> q = Db.GetSubmissions();
         if (!S.IsAdmin) q = q.Where(s => s.CreatedById == S.User.Id);
         items = q.OrderByDescending(s => s.UpdatedUtc).Take(200).ToList();
+    }
+
+    string? exportError;
+
+    async Task ExportRow(FormSubmission s)
+    {
+        exportError = null;
+        try { var w = await Xlsx.DownloadAsync(s); if (w != null) exportError = w; }
+        catch (Exception ex) { exportError = L["export.error", ex.Message]; }
     }
 
     static string Icon(FormKind k) => k switch { FormKind.Torque => "🔧", FormKind.Megger => "⚡", _ => "🔌" };

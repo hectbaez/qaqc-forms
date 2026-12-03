@@ -5,6 +5,7 @@
 @inject DataStore Db
 @inject IJSRuntime JS
 @inject NavigationManager Nav
+@inject ExcelExporter Xlsx
 
 <PageTitle>@L.FormName(sub?.Kind ?? FormKind.Torque) · QA/QC Forms</PageTitle>
 @if (denied)
@@ -46,6 +47,7 @@ else if (sub != null)
     <div class="action-bar"><div class="inner">
       <a class="btn btn-outline-secondary" href="">@L["form.backbtn"]</a>
       <span class="flex-grow-1"></span>
+      <button class="btn btn-outline-success" @onclick="ExportExcel" disabled="@exporting">📥 @L["export.excel"]</button>
       @if (!ReadOnly)
       {
         <button class="btn btn-outline-primary" @onclick="() => Save(false)">@L["form.savedraft"]</button>
@@ -158,6 +160,33 @@ else if (sub != null)
         if (sub!.Kind == FormKind.Torque && torque.Rows.Count == 0) torque.Rows.Add(new TorqueRow());
         if (sub.Kind == FormKind.Megger && megger.Rows.Count == 0) megger.Rows.Add(new MeggerRow());
         saved = true;
+    }
+
+    bool exporting;
+
+    /// <summary>Exporta lo que se ve en pantalla (aunque no esté guardado) a un Excel con el diseño original.</summary>
+    async Task ExportExcel()
+    {
+        errorMsg = null; saved = false; exporting = true;
+        try
+        {
+            var s = sub!;
+            var tmp = new FormSubmission
+            {
+                Id = s.Id, Kind = s.Kind, ProjectName = projectName ?? "", ProjectNumber = projectNumber ?? "",
+                EquipmentId = equipmentId ?? "", FormDate = DateOnly.TryParse(formDate, out var d) ? d : null
+            };
+            switch (s.Kind)
+            {
+                case FormKind.Torque: tmp.WriteData(torque); break;
+                case FormKind.Megger: tmp.WriteData(megger); break;
+                case FormKind.Ptp: tmp.WriteData(ptp); break;
+            }
+            var warn = await Xlsx.DownloadAsync(tmp);
+            if (warn != null) errorMsg = warn;
+        }
+        catch (Exception ex) { errorMsg = L["export.error", ex.Message]; }
+        finally { exporting = false; }
     }
 
     async Task Reopen()
